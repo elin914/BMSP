@@ -287,7 +287,7 @@ def pilot_exact(quick=False):
     from models.integrated_schedulers import assign_machines
     writer = RowWriter('exact')
     sizes = [(8, 2)] if quick else [(10, 2), (10, 3), (15, 2), (15, 3), (20, 2), (20, 3)]
-    problems = [0] if quick else [0, 1]
+    problems = [0]
     limit = 10 if quick else 60
     for n, f in sizes:
         for p in problems:
