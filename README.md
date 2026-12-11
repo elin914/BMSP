@@ -59,3 +59,11 @@ python model/run_checks.py                   # 모든 모델 조합의 해 타�
 - CP Optimizer(docplex)를 오픈소스 솔버(예: OR-Tools CP-SAT)로 전환.
   CP-SAT에도 interval 변수, `NoOverlap`, `Cumulative`, 2D 배치용 `NoOverlap2D`가 있어 모델 대부분을 옮길 수 있다.
   RCP의 휴일 처리(`intensity`)는 대응 기능이 없어 다른 방식으로 모델링해야 한다.
+
+## 논문 개정(v2) 작업 (`paper/revision` 브랜치)
+- 진행 보고와 결정: `docs/progress_report.md`, `docs/decisions.md`, 계획: `docs/plan.md`
+- 점검: `docs/code_audit.md`(방법 명세 ↔ 코드), `docs/case_study/data_audit.md`(실데이터)
+- 선행연구: `docs/literature/`, 정식화: `docs/formulation.md`, 원고 수정 목록: `docs/manuscript_changes.md`
+- 파일럿: `python model/pilots.py <cp|surrogate|oed|packer|exact|exact_full|case|case_topk>` → `results/v2_pilots/`
+- 본 실험: `python model/run_v2.py <exp1|exp2|exp3>` (이어서 실행 가능) → `results/v2/`, 분석 `python model/analyze_v2.py`, 서버 실행 안내 `docs/run_guide.md`
+- 정확해(소규모): `python model/exact_cpsat.py --n 15 --f 3`, 실데이터 사례 v2: `python model/real_v2.py --start 2013-04-01 --days 60`
