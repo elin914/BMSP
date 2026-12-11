@@ -281,7 +281,43 @@ def pilot_packer(quick=False):
     return writer.path
 
 
-PILOTS = {'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate, 'packer': pilot_packer}
+def pilot_exact(quick=False):
+    """작은 인스턴스에서 정확해(CP-SAT, 사전식 2단계)와 제안 방법(GA+CP, 상위 5개) 비교."""
+    from exact_cpsat import solve_exact
+    from models.integrated_schedulers import assign_machines
+    writer = RowWriter('exact')
+    sizes = [(8, 2)] if quick else [(10, 2), (10, 3), (15, 2), (15, 3), (20, 2), (20, 3)]
+    problems = [0] if quick else [0, 1]
+    limit = 10 if quick else 60
+    for n, f in sizes:
+        for p in problems:
+            tag = f'n={n} f={f} p={p}'
+            try:
+                cfg = make_cfg()
+                data = make_instance(cfg, n, f, p)
+                ex = solve_exact(data.job_list, data.machines, time_limit=limit, workers=4)
+                ok = ''
+                if ex['batch_list']:
+                    sched = assign_machines(ex['batch_list'], data.machines.n_machine)
+                    ok = not validate_solution(ex['batch_list'], sched, data.job_list, data.machines, ex['et'])
+                model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', SEED)
+                k1, _, _, ok1 = cp_solve(cfg, model_c, batch_list, data, 10)
+                cands = top_k_groupings(cfg, model_s, data, 5)
+                top5 = min(cp_solve(cfg, model_c, bl, data, 2)[0] for bl, _, _ in cands)
+                writer.write({'n': n, 'f': f, 'problem': p, 'exact_bins': ex['bins'], 'exact_et': ex['et'],
+                              'exact_bound': ex['et_bound'], 'exact_status1': ex['status1'],
+                              'exact_status2': ex['status2'], 'exact_time': ex['time'], 'exact_valid': ok,
+                              'prop_bins': len(batch_list), 'prop_k1': k1, 'prop_top5': top5,
+                              'prop_time': info['P1_time'], 'prop_valid': ok1})
+                print(f'[exact] {tag} | exact {ex["bins"]}/{ex["et"]} ({ex["status1"]},{ex["status2"]}) '
+                      f'| prop {len(batch_list)}/{k1} top5 {top5}', flush=True)
+            except Exception:
+                writer.error(f'exact {tag}')
+    return writer.path
+
+
+PILOTS = {'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate, 'packer': pilot_packer,
+          'exact': pilot_exact}
 
 
 def main():
