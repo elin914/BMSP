@@ -6,33 +6,7 @@ class BaseGrouper:
     def create_batch_list(self, cfg, job_list: List[Job], job_sequence_list: List[int], machines) -> List[Batch]:
         raise NotImplementedError
 
-    # @staticmethod
-    # def get_obj(batch_list):
-    #     delay_obj = 0
-    #     for batch in batch_list:
-    #         batch_delay = 0
-    #         current_sum = 0
-    #         for i, date in enumerate(sorted(batch.due_date_list)):
-    #         # for i, date in enumerate(sorted([placed_job.release_date for placed_job in batch.placed_job_list])):
-    #             batch_delay += i * date - current_sum
-    #             current_sum += date
-    #         delay_obj += batch_delay
-    #     return delay_obj
-
-    # @staticmethod
-    # def get_obj(batch_list):
-    #     delay_obj = 0
-    #     for batch in batch_list:
-    #         d_dates = sorted(batch.due_date_list)
-    #         r_dates = sorted([job.release_date for job in batch.placed_job_list])
-    #         current_sum_d = 0
-    #         current_sum_r = 0
-    #         for i, (d_date, r_date) in enumerate(zip(d_dates, r_dates)):
-    #             delay_obj += (i * d_date - current_sum_d)
-    #             current_sum_d += d_date
-    #             delay_obj += (i * r_date - current_sum_r)
-    #             current_sum_r += r_date
-    #     return delay_obj
+    # (예전 실험 1의 대리 목적함수 get_obj는 주석으로만 남아 있었음 -> 아래 surrogate_fitness로 정식 구현)
 
     def calculate_fitness(self, cfg, job_sequence_list, job_list, machines, fitness_cache):
         if tuple(job_sequence_list) in fitness_cache:

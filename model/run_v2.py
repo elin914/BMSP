@@ -1,0 +1,184 @@
+"""v2 본 실험 실행기 (논문 개정용). 끊겨도 이어서 돌릴 수 있게, 끝난 (인스턴스, 방법, seed)는 건너뛴다.
+
+사용법 (저장소 루트에서)
+    python model/run_v2.py --list
+    python model/run_v2.py exp3 --sizes 60x3 120x6 --problems 0 1 --seeds 3
+    python model/run_v2.py exp3 --out results/v2/exp3.csv     # 같은 파일로 다시 실행하면 이어서 진행
+
+방법(METHODS)
+    prop        : OBRKGA(HBFF+RCBS 평가) -> 최고 묶음 1개를 CP로 (v2: 웜스타트, 넓은 시작 범위, end_eval)
+    prop_topK   : 같은 GA -> 배치 수 최소인 상위 K개 묶음을 CP로 (시간 제한을 K로 나눔) -> 최선
+    rkga / brkga: 1단계 GA만 바꾼 prop (실험 2)
+    sur_<mode>  : 1단계 평가를 대리 목적함수로 (relaxed / due_dev / both_dev) -> CP (실험 1)
+    <rule>_cp   : EDD / SST / LA / SA(면적 오름차순) 순서로 HBFF 묶기 -> CP
+    sima_cp / tabu_cp : 1단계 SA / Tabu -> CP
+    gaga        : OBRKGA 묶기 -> OBRKGA 배치 순서 + BW 스케줄 (CP 없음)
+모든 최종 해는 validate.py로 검사한다 ('valid' 열).
+"""
+import argparse
+import csv
+import json
+import os
+import subprocess
+import sys
+import time
+import traceback
+from datetime import datetime
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from pilots import SEED, make_cfg, make_instance, run_phase1, top_k_groupings, cp_solve, rcbs_value
+from validate import validate_solution
+
+CP_LIMIT = 10
+STOCHASTIC_SEEDS = 10
+
+
+def _cp_on(cfg, model_c, batch_list, data, limit=CP_LIMIT):
+    fit, status, elapsed, ok = cp_solve(cfg, model_c, batch_list, data, limit)
+    return {'bins': len(batch_list), 'et': fit, 'p2_time': elapsed, 'cp_status': status, 'valid': ok}
+
+
+def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1):
+    def run(n, f, p, seed, shuffle):
+        cfg = make_cfg({'grouping_fitness': grouping_fitness})
+        data = make_instance(cfg, n, f, p, shuffle)
+        model_s, model_c, batch_list, info = run_phase1(cfg, data, algorithm, seed)
+        if k == 1 and grouping_fitness == 'rcbs':
+            res = _cp_on(cfg, model_c, batch_list, data)
+        elif k == 1:
+            best_seq = min(model_s.grouping_sequencer.fitness_cache.items(), key=lambda kv: kv[1])[0]
+            bl, _ = rcbs_value(cfg, model_s, data, best_seq)
+            res = _cp_on(cfg, model_c, bl, data)
+        else:
+            cands = top_k_groupings(cfg, model_s, data, k)
+            best = None
+            elapsed = 0
+            for bl, _, _ in cands:
+                r = _cp_on(cfg, model_c, bl, data, CP_LIMIT / len(cands))
+                elapsed += r['p2_time']
+                if best is None or r['et'] < best['et']:
+                    best = r
+            res = dict(best, p2_time=round(elapsed, 2), n_cands=len(cands))
+        return {**info, **res}
+    return run
+
+
+def m_rule_cp(sequencer):
+    def run(n, f, p, seed, shuffle):
+        cfg = make_cfg()
+        data = make_instance(cfg, n, f, p, shuffle)
+        model_s, model_c, batch_list, info = run_phase1(cfg, data, sequencer, seed)
+        return {**info, **_cp_on(cfg, model_c, batch_list, data)}
+    return run
+
+
+def m_gaga(n, f, p, seed, shuffle):
+    cfg = make_cfg({'scheduling_sequencer': 'OBRKGA', 'GAsequencer_parameter': {'early_stop_count': 30}})
+    data = make_instance(cfg, n, f, p, shuffle)
+    model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', seed)
+    start = time.time()
+    schedule_list, fit = model_s.solve_phase2(cfg, batch_list, data.machines)
+    ok = not validate_solution(batch_list, schedule_list, data.job_list, data.machines, fit)
+    return {**info, 'bins': len(batch_list), 'et': fit, 'p2_time': round(time.time() - start, 2),
+            'cp_status': '', 'valid': ok}
+
+
+METHODS = {
+    'prop': (m_ga_cp('OBRKGA'), True),
+    'prop_top5': (m_ga_cp('OBRKGA', k=5), True),
+    'prop_top10': (m_ga_cp('OBRKGA', k=10), True),
+    'rkga': (m_ga_cp('RKGA'), True),
+    'brkga': (m_ga_cp('BRKGA'), True),
+    'sur_relaxed': (m_ga_cp('OBRKGA', 'relaxed'), True),
+    'sur_due_dev': (m_ga_cp('OBRKGA', 'due_dev'), True),
+    'sur_both_dev': (m_ga_cp('OBRKGA', 'both_dev'), True),
+    'edd_cp': (m_rule_cp('EDD'), False),
+    'sst_cp': (m_rule_cp('SST'), False),
+    'la_cp': (m_rule_cp('LA'), False),
+    'sa_area_cp': (m_rule_cp('SA'), False),
+    'sima_cp': (m_rule_cp('SimA'), True),
+    'tabu_cp': (m_rule_cp('Tabu'), True),
+    'gaga': (m_gaga, True),
+}
+
+ALL_SIZES = [(30, 3), (30, 6), (60, 3), (60, 6), (120, 3), (120, 6)]
+EXPERIMENTS = {
+    'exp1': ['prop', 'sur_relaxed', 'sur_due_dev', 'sur_both_dev'],
+    'exp2': ['rkga', 'brkga', 'prop'],
+    'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
+}
+
+
+def git_commit():
+    try:
+        return subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], text=True).strip()
+    except Exception:
+        return ''
+
+
+def done_keys(path):
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding='utf-8-sig') as f:
+        return {(r['n'], r['f'], r['problem'], r['method'], r['seed']) for r in csv.DictReader(f) if r.get('et')}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('name', nargs='?')
+    parser.add_argument('--list', action='store_true')
+    parser.add_argument('--methods', nargs='*', default=None, help='실험 기본 방법 목록 대신 사용')
+    parser.add_argument('--sizes', nargs='*', default=None, help='예: 60x3 120x6')
+    parser.add_argument('--problems', nargs='*', type=int, default=[0, 1, 2, 3, 4])
+    parser.add_argument('--seeds', type=int, default=STOCHASTIC_SEEDS)
+    parser.add_argument('--no-shuffle', action='store_true', help='job 번호를 섞지 않음 (예전 인스턴스와 같게)')
+    parser.add_argument('--out', default=None)
+    args = parser.parse_args()
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if args.list or not args.name:
+        for name, methods in EXPERIMENTS.items():
+            print(f'{name}: {methods}')
+        print('methods:', list(METHODS))
+        return
+    methods = args.methods or EXPERIMENTS[args.name]
+    sizes = [tuple(map(int, s.split('x'))) for s in args.sizes] if args.sizes else ALL_SIZES
+    shuffle = not args.no_shuffle
+    out = args.out or f'results/v2/{args.name}.csv'
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    meta = {'commit': git_commit(), 'started': datetime.now().isoformat(timespec='seconds'), 'methods': methods,
+            'sizes': sizes, 'problems': args.problems, 'seeds': args.seeds, 'shuffle': shuffle, 'cp_limit': CP_LIMIT}
+    with open(os.path.splitext(out)[0] + '.meta.jsonl', 'a', encoding='utf-8') as f:
+        f.write(json.dumps(meta, ensure_ascii=False) + '\n')
+    header = ['n', 'f', 'problem', 'method', 'seed', 'bins', 'et', 'P1_time', 'p2_time', 'total_time', 'P1_bins',
+              'P1_fitness', 'n_eval', 'n_gen', 'cp_status', 'n_cands', 'valid', 'commit']
+    if not os.path.exists(out):
+        with open(out, 'w', newline='', encoding='utf-8-sig') as f:
+            csv.writer(f).writerow(header)
+    done = done_keys(out)
+    for n, f in sizes:
+        for p in args.problems:
+            for method in methods:
+                fn, stochastic = METHODS[method]
+                for s in range(args.seeds if stochastic else 1):
+                    seed = SEED + s
+                    key = (str(n), str(f), str(p), method, str(seed))
+                    if key in done:
+                        continue
+                    try:
+                        res = fn(n, f, p, seed, shuffle)
+                        res['total_time'] = round(res.get('P1_time', 0) + res.get('p2_time', 0), 2)
+                        row = {'n': n, 'f': f, 'problem': p, 'method': method, 'seed': seed, **res,
+                               'commit': meta['commit']}
+                        with open(out, 'a', newline='', encoding='utf-8-sig') as fh:
+                            csv.writer(fh).writerow([row.get(h, '') for h in header])
+                        print(f'[{method}] n={n} f={f} p={p} seed={seed} | bins {res["bins"]} et {res["et"]} '
+                              f'{res["total_time"]}s valid={res["valid"]}', flush=True)
+                    except Exception:
+                        with open(os.path.splitext(out)[0] + '.log', 'a', encoding='utf-8') as fh:
+                            fh.write(f'[{datetime.now():%H:%M:%S}] {key}\n{traceback.format_exc()}\n')
+                        print(f'   !!! [Error] {key}', flush=True)
+
+
+if __name__ == '__main__':
+    main()
