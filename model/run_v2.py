@@ -51,9 +51,10 @@ def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1):
             bl, _ = rcbs_value(cfg, model_s, data, best_seq)
             res = _cp_on(cfg, model_c, bl, data)
         else:
+            t0 = time.time()
             cands = top_k_groupings(cfg, model_s, data, k)
             best = None
-            elapsed = 0
+            elapsed = time.time() - t0  # 후보 추출 시간도 2단계 시간에 포함
             for bl, _, _ in cands:
                 r = _cp_on(cfg, model_c, bl, data, CP_LIMIT / len(cands))
                 elapsed += r['p2_time']
