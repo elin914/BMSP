@@ -281,13 +281,13 @@ def pilot_packer(quick=False):
     return writer.path
 
 
-def pilot_exact(quick=False):
+def pilot_exact(quick=False, problems=None, name='exact'):
     """작은 인스턴스에서 정확해(CP-SAT, 사전식 2단계)와 제안 방법(GA+CP, 상위 5개) 비교."""
     from exact_cpsat import solve_exact
     from models.integrated_schedulers import assign_machines
-    writer = RowWriter('exact')
+    writer = RowWriter(name)
     sizes = [(8, 2)] if quick else [(10, 2), (10, 3), (15, 2), (15, 3), (20, 2), (20, 3)]
-    problems = [0]
+    problems = problems if problems is not None else [0]
     limit = 10 if quick else 60
     for n, f in sizes:
         for p in problems:
@@ -348,7 +348,8 @@ def pilot_case(quick=False):
 
 
 PILOTS = {'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate, 'packer': pilot_packer,
-          'exact': pilot_exact, 'case': pilot_case}
+          'exact': pilot_exact, 'case': pilot_case,
+          'exact_full': lambda quick=False: pilot_exact(quick, problems=[0, 1, 2, 3, 4], name='exact_full')}
 
 
 def main():

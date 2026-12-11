@@ -1,0 +1,2 @@
+﻿window,jobs,P1_time,P1_bins,P1_fitness,n_eval,n_gen,bins,rcbs_et,rcbs_violations,cp_et,cp_status,cp_time,valid
+2013-02-01 60d,157,30.23,17,499,29504,31,17,499,33,599,Optimal,0.3,True
