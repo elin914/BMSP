@@ -87,8 +87,17 @@ class BFFPacker(BaseGrouper):
                 new_batch = Batch(len(batch_list), machines.width, machines.height)
                 new_batch.ems_list.append(EMS(0, 0, machines.width, machines.height))
                 batch_list.append(new_batch)
-                best_fit_info = {'batch_idx': len(batch_list) - 1, 'ems_idx': 0, 'rotation': False,
-                                 'width': job.width, 'height': job.height}
+                # 새 배치에서도 방향을 확인 (예전에는 항상 회전 없이 놓아서, 회전해야만 들어가는 job이
+                # 빈 밖으로 나갔음 -> 실제 데이터(290x94 갑판, 긴 블록)에서 발생)
+                if job.width <= machines.width and job.height <= machines.height:
+                    best_fit_info = {'batch_idx': len(batch_list) - 1, 'ems_idx': 0, 'rotation': False,
+                                     'width': job.width, 'height': job.height}
+                elif job.height <= machines.width and job.width <= machines.height:
+                    best_fit_info = {'batch_idx': len(batch_list) - 1, 'ems_idx': 0, 'rotation': True,
+                                     'width': job.height, 'height': job.width}
+                else:
+                    raise ValueError(f'job {job.idx} ({job.width}x{job.height})가 빈 '
+                                     f'({machines.width}x{machines.height})에 어느 방향으로도 들어가지 않습니다.')
             self.place_job_and_update_ems(job, batch_list[best_fit_info['batch_idx']],
                                           min_area_dict_by_family[job.family], best_fit_info)
             job_list_by_family[job.family].remove(job)

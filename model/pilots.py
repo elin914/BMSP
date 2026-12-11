@@ -316,8 +316,39 @@ def pilot_exact(quick=False):
     return writer.path
 
 
+def pilot_case(quick=False):
+    """실데이터 기반 인스턴스(2013년 매월 1일 시작 60일 창): 1단계는 합성 문제와 같은 GA(HBFF+RCBS),
+    실제 시간 제약(달력, 같은 제작처 3일 간격, 바지 정비, 시작일 중복 금지)은 CP에만 추가 (real_v2.py)."""
+    from datetime import date
+    from real_v2 import load_instance, solve_real_cp, validate_real
+    writer = RowWriter('case')
+    months = [4] if quick else list(range(2, 12))
+    limit = 10 if quick else 60
+    for month in months:
+        tag = f'2013-{month:02d}-01 60d'
+        try:
+            inst = load_instance(date(2013, month, 1), 60)
+            cfg = make_cfg()
+            data = Data()
+            data.job_list, data.machines = inst.job_list, inst.machines
+            model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', SEED)
+            rcbs_violations = len(validate_real(batch_list, inst))
+            t0 = time.time()
+            fit, status = solve_real_cp(batch_list, inst, limit)
+            errors = validate_real(batch_list, inst, fit) if fit is not None else ['no solution']
+            writer.write({'window': tag, 'jobs': len(inst.job_list), **info, 'bins': len(batch_list),
+                          'rcbs_et': info['P1_fitness'], 'rcbs_violations': rcbs_violations,
+                          'cp_et': fit, 'cp_status': status, 'cp_time': round(time.time() - t0, 1),
+                          'valid': not errors})
+            print(f'[case] {tag} | jobs {len(inst.job_list)} bins {len(batch_list)} rcbs {info["P1_fitness"]} '
+                  f'(위반 {rcbs_violations}) -> CP {fit} {status} valid={not errors}', flush=True)
+        except Exception:
+            writer.error(f'case {tag}')
+    return writer.path
+
+
 PILOTS = {'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate, 'packer': pilot_packer,
-          'exact': pilot_exact}
+          'exact': pilot_exact, 'case': pilot_case}
 
 
 def main():
