@@ -347,7 +347,41 @@ def pilot_case(quick=False):
     return writer.path
 
 
-PILOTS = {'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate, 'packer': pilot_packer,
+def pilot_case_topk(quick=False):
+    """실데이터 창에서 같은 CP 총시간(60초)으로 최고 묶음 1개 vs 상위 5개(각 12초)를 확장 CP로 풀어 최선 선택.
+    1단계 평가는 실제 제약을 모르므로, 상위 후보를 실제 제약 아래에서 다시 평가하는 효과를 본다."""
+    from datetime import date
+    from real_v2 import load_instance, solve_real_cp, validate_real
+    writer = RowWriter('case_topk')
+    months = [4] if quick else list(range(2, 12))
+    total = 10 if quick else 60
+    for month in months:
+        tag = f'2013-{month:02d}-01 60d'
+        try:
+            inst = load_instance(date(2013, month, 1), 60)
+            cfg = make_cfg()
+            data = Data()
+            data.job_list, data.machines = inst.job_list, inst.machines
+            model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', SEED)
+            k1, st1 = solve_real_cp(batch_list, inst, total)
+            ok1 = not validate_real(batch_list, inst, k1)
+            cands = top_k_groupings(cfg, model_s, data, 5)
+            vals, oks = [], []
+            for bl, _, _ in cands:
+                v, st = solve_real_cp(bl, inst, total / len(cands))
+                vals.append(v if v is not None else float('inf'))
+                oks.append(v is not None and not validate_real(bl, inst, v))
+            best_rank = vals.index(min(vals))
+            writer.write({'window': tag, 'jobs': len(inst.job_list), 'bins': len(batch_list), 'k1_60s': k1,
+                          'top5_12s': min(vals), 'best_rank': best_rank, 'n_cands': len(cands),
+                          'cand_values': ' '.join(str(v) for v in vals), 'valid': ok1 and all(oks)})
+            print(f'[case_topk] {tag} | k1 {k1} top5 {min(vals)} (최선 후보 순위 {best_rank}) {vals}', flush=True)
+        except Exception:
+            writer.error(f'case_topk {tag}')
+    return writer.path
+
+
+PILOTS = {'case_topk': pilot_case_topk, 'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate, 'packer': pilot_packer,
           'exact': pilot_exact, 'case': pilot_case,
           'exact_full': lambda quick=False: pilot_exact(quick, problems=[0, 1, 2, 3, 4], name='exact_full')}
 
