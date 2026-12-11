@@ -12,7 +12,7 @@ grouping_sequencers_dispatcher = {'EDD': EDDGroupingSequencer, 'SST': SSTGroupin
                                   'RKGA': RKGAGroupingSequencer, 'BRKGA': BRKGAGroupingSequencer,
                                   'OBRKGA': OBRKGAGroupingSequencer,
                                   'SimA': SimAGroupingSequencer, 'Tabu': TabuGroupingSequencer}
-grouper_dispatcher = {'BFF': BFFPacker, 'ABFF': AdjustedBFFPacker}
+grouper_dispatcher = {'BFF': BFFPacker, 'ABFF': AdjustedBFFPacker, 'GBFF': GlobalBFFPacker}
 integrated_grouper_dispatcher = {'CP': CPGrouper}
 scheduling_sequencer_dispatcher = {'LDD': LDDSchedulingSequencer,
                                    'EDD': EDDSchedulingSequencer, 'MB': MBSchedulingSequencer,

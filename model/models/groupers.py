@@ -220,3 +220,29 @@ class AdjustedBFFPacker(BFFPacker):
             if best_fit_info is not None:
                 return best_fit_info
         return best_fit_info
+
+
+class GlobalBFFPacker(BFFPacker):
+    """공간 우선 비교용(GBFF): 납기 근접도로 배치를 먼저 고르지 않고, 같은 패밀리의 모든 열린 배치에서
+    잔여 합이 가장 작은 EMS를 고른다. 동점이면 납기 차이가 작은 배치, 그다음 짧은 잔여 변.
+    (HBFF는 납기가 가까운 배치부터 보고 처음 들어가는 배치에 넣으므로 배치 수가 늘 수 있다 -> 그 대가를 측정)"""
+    @staticmethod
+    def find_best_fit_in_batch_list(job, batch_list):
+        best_key = None
+        best_fit_info = None
+        for batch in batch_list:
+            if batch.family is not None and batch.family != job.family:
+                continue
+            distance = due_date_distance(batch, job)
+            for j, ems in enumerate(sorted(batch.ems_list, key=lambda item: item.width * item.height)):
+                for rotation in (False, True):
+                    job_w = job.width if not rotation else job.height
+                    job_h = job.height if not rotation else job.width
+                    if ems.width >= job_w and ems.height >= job_h:
+                        key = ((ems.width - job_w) + (ems.height - job_h), distance,
+                               min(ems.width - job_w, ems.height - job_h))
+                        if best_key is None or key < best_key:
+                            best_key = key
+                            best_fit_info = {'batch_idx': batch.idx, 'ems_idx': j, 'rotation': rotation,
+                                             'width': job_w, 'height': job_h}
+        return best_fit_info

@@ -256,7 +256,32 @@ def pilot_surrogate(quick=False):
     return writer.path
 
 
-PILOTS = {'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate}
+def pilot_packer(quick=False):
+    """묶기 규칙 비교: HBFF(납기 근접 배치 우선, ABFF) vs GBFF(모든 배치에서 공간 최적 EMS).
+    사전식 목적에서 배치 수가 먼저이므로, HBFF의 납기 우선 선택이 배치 수를 늘리는지 확인."""
+    writer = RowWriter('packer')
+    sizes = [(30, 3)] if quick else [(60, 3), (60, 6), (120, 3), (120, 6)]
+    seeds = [SEED] if quick else [SEED, SEED + 1, SEED + 2]
+    limit = 2 if quick else 10
+    for n, f in sizes:
+        for packer in ('ABFF', 'GBFF'):
+            for s in seeds:
+                tag = f'n={n} f={f} {packer} seed={s}'
+                try:
+                    cfg = make_cfg({'grouper': packer, 'local_grouper': packer})
+                    data = make_instance(cfg, n, f, 0)
+                    model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', s)
+                    fit, st, el, ok = cp_solve(cfg, model_c, batch_list, data, limit)
+                    writer.write({'n': n, 'f': f, 'packer': packer, 'seed': s, **info, 'bins': len(batch_list),
+                                  'cp': fit, 'cp_status': st, 'valid': ok})
+                    print(f'[pack] {tag} | bins {len(batch_list)} rcbs {info["P1_fitness"]} cp {fit} '
+                          f'({info["P1_time"]}s)', flush=True)
+                except Exception:
+                    writer.error(f'packer {tag}')
+    return writer.path
+
+
+PILOTS = {'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate, 'packer': pilot_packer}
 
 
 def main():
