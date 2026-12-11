@@ -1,0 +1,5 @@
+﻿n,f,shuffle,algorithm,seed,budget,P1_time,P1_bins,P1_fitness,n_eval,n_gen
+60,3,False,BRKGA,42,30000,9.29,25,512,30750,36
+60,3,False,BRKGA,43,30000,10.08,25,505,30750,36
+60,3,False,BRKGA,44,30000,10.19,25,527,30750,36
+60,3,False,OBRKGA,42,30000,10.09,25,514,30804,33
