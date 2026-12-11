@@ -351,7 +351,7 @@ class SimAGroupingSequencer(RKGAGroupingSequencer):
 
             # 온도 감소
             T *= cooling_rate
-            if i % 100 == 0:
+            if i % 100 == 0 and getattr(cfg, 'verbose', True):
                 print(f"[SA] T={T}, fitness={best_fitness}, Iterations={i}")
 
         print(f"[SA] Finished. Best Fitness: {best_fitness}")
@@ -440,7 +440,7 @@ class TabuGroupingSequencer(RKGAGroupingSequencer):
                     if current_fitness < best_fitness:
                         best_fitness = current_fitness
                         best_seq = current_seq[:]
-                if it % 10 == 0:
+                if it % 10 == 0 and getattr(cfg, 'verbose', True):
                     print(f"[TS] Iter {it}/{max_iter} |"
                           f" Best Neighbor: {best_neighbor_fit:.2f} | Global Best: {best_fitness:.2f}")
 

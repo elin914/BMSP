@@ -39,9 +39,13 @@ def _cp_on(cfg, model_c, batch_list, data, limit=CP_LIMIT):
     return {'bins': len(batch_list), 'et': fit, 'p2_time': elapsed, 'cp_status': status, 'valid': ok}
 
 
-def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1):
+def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1, budget=None):
+    """budget: 평가 횟수 예산(조기 종료 끔). None이면 조기 종료 30세대 (v2 기본)"""
     def run(n, f, p, seed, shuffle):
-        cfg = make_cfg({'grouping_fitness': grouping_fitness})
+        overrides = {'grouping_fitness': grouping_fitness}
+        if budget is not None:
+            overrides['GAgrouper_parameter'] = {'early_stop_count': 10 ** 9, 'max_evaluations': budget}
+        cfg = make_cfg(overrides)
         data = make_instance(cfg, n, f, p, shuffle)
         model_s, model_c, batch_list, info = run_phase1(cfg, data, algorithm, seed)
         if k == 1 and grouping_fitness == 'rcbs':
@@ -91,6 +95,9 @@ METHODS = {
     'prop_top10': (m_ga_cp('OBRKGA', k=10), True),
     'rkga': (m_ga_cp('RKGA'), True),
     'brkga': (m_ga_cp('BRKGA'), True),
+    'rkga_b30k': (m_ga_cp('RKGA', budget=30000), True),
+    'brkga_b30k': (m_ga_cp('BRKGA', budget=30000), True),
+    'obrkga_b30k': (m_ga_cp('OBRKGA', budget=30000), True),
     'sur_relaxed': (m_ga_cp('OBRKGA', 'relaxed'), True),
     'sur_due_dev': (m_ga_cp('OBRKGA', 'due_dev'), True),
     'sur_both_dev': (m_ga_cp('OBRKGA', 'both_dev'), True),
@@ -106,7 +113,7 @@ METHODS = {
 ALL_SIZES = [(30, 3), (30, 6), (60, 3), (60, 6), (120, 3), (120, 6)]
 EXPERIMENTS = {
     'exp1': ['prop', 'sur_relaxed', 'sur_due_dev', 'sur_both_dev'],
-    'exp2': ['rkga', 'brkga', 'prop'],
+    'exp2': ['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 평가 예산 동일 (부록용)
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
 }
 

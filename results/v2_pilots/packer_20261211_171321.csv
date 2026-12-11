@@ -1,0 +1,3 @@
+﻿n,f,packer,seed,P1_time,P1_bins,P1_fitness,n_eval,n_gen,bins,cp,cp_status,valid
+60,3,ABFF,42,24.96,25,427,90304,103,25,373,Feasible,True
+60,3,ABFF,43,43.13,25,437,100504,115,25,385,Feasible,True
