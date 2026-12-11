@@ -1,5 +1,5 @@
 from typing import List
-from data import Job, PlacedJob, Batch
+from data import Job, PlacedJob, Batch, upper_median
 
 
 class BaseGrouper:
@@ -40,6 +40,39 @@ class BaseGrouper:
         batch_list, fitness = self.create_batch_list(cfg, job_list, job_sequence_list, machines)
         fitness_cache[tuple(job_sequence_list)] = len(batch_list) * 10000 + fitness
         return len(batch_list) * 10000 + fitness
+
+
+def _pairwise_abs_sum(values):
+    """sum_{i<j} |v_i - v_j| (정렬 후 O(n log n))"""
+    total = 0
+    prefix = 0
+    for i, v in enumerate(sorted(values)):
+        total += i * v - prefix
+        prefix += v
+    return total
+
+
+def surrogate_fitness(batch_list, mode):
+    """1단계(묶기)용 대리 목적함수. 일정을 만들지 않고 묶음만 보고 평가한다.
+    - 'due_dev'    : 배치 안 납기들의 쌍별 차이 합 (예전 실험 1의 'Due date deviation')
+    - 'release_dev': 배치 안 release date들의 쌍별 차이 합
+    - 'both_dev'   : 위 두 값의 합
+    - 'relaxed'    : 기계 용량·시작 시각 제약을 무시한 배치별 최소 E/T
+                     (완료 시각 C >= max r + p 에서 sum |C - d_j| 를 최소화 -> 중앙값을 하한으로 자른 값)
+    """
+    total = 0
+    for batch in batch_list:
+        due = batch.due_date_list
+        if mode in ('due_dev', 'both_dev'):
+            total += _pairwise_abs_sum(due)
+        if mode in ('release_dev', 'both_dev'):
+            total += _pairwise_abs_sum([pj.release_date for pj in batch.placed_job_list])
+        if mode == 'relaxed':
+            completion = max(upper_median(due), batch.max_release_date + batch.processing_time)
+            total += sum(abs(completion - d) for d in due)
+        if mode not in ('due_dev', 'release_dev', 'both_dev', 'relaxed'):
+            raise ValueError(f'알 수 없는 grouping_fitness: {mode}')
+    return total
 
 
 def due_date_distance(batch, job):
@@ -97,11 +130,15 @@ class BFFPacker(BaseGrouper):
                                           if ems.width * ems.height >= min_area_dict_by_family[job.family]]
                         batch.ems_list.sort(key=lambda item: item.width * item.height)
 
-        # return batch_list, self.get_obj(batch_list)
         for batch in batch_list:
             batch.update_by_placed_job_list()
+        # 일정은 항상 RCBS(LDD + BW)로 만들어 둔다 (CP 초기해/비교용 batch 시간).
         batch_sequence_list = cfg.heuristic_scheduling_sequencer[0].get_sequence_list(cfg, batch_list, machines)
-        return batch_list, cfg.local_scheduler.get_schedule(cfg, batch_list, batch_sequence_list, machines)[1]
+        rcbs_fitness = cfg.local_scheduler.get_schedule(cfg, batch_list, batch_sequence_list, machines)[1]
+        mode = getattr(cfg, 'grouping_fitness', 'rcbs')
+        if mode == 'rcbs':
+            return batch_list, rcbs_fitness
+        return batch_list, surrogate_fitness(batch_list, mode)
 
     @staticmethod
     def find_best_fit_in_batch_list(job, batch_list):

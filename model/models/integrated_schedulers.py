@@ -68,7 +68,15 @@ class CPIntegratedScheduler(BaseIntegratedScheduler):
         # (CP horizon, starting point, CP 실패 시 fallback 모두 이 값을 사용)
         best_schedule_list, best_fitness = scheduler.get_schedule(cfg, batch_list, best_sequence_list, machines)
         model = CpoModel()
+        # 시작 시각 상한(horizon)
+        #   'heuristic': 휴리스틱 일정의 마지막 종료 시각 (예전 방식, 탐색 범위를 좁히지만 최적해를 잘라낼 수 있음)
+        #   'wide'     : max(최대 납기, 최대 release) + 처리시간 합 + 배치 수 (어떤 최적해도 잘리지 않는 안전한 상한)
         end_time = max(batch_list[b_idx].end_time for schedule in best_schedule_list for b_idx in schedule)
+        if getattr(cfg, 'cp_horizon', 'heuristic') == 'wide':
+            end_time = max(end_time,
+                           max(max(b.due_date_list) for b in batch_list)
+                           + max(b.max_release_date for b in batch_list)
+                           + sum(b.processing_time for b in batch_list) + len(batch_list))
         batch_var_dict = dict()
         obj = 0
         load_function = model.step_at(0, 0)

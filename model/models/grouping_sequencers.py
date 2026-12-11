@@ -6,6 +6,7 @@ from utils import find_next_prime
 import multiprocessing
 from multiprocessing import Pool
 import math
+import time
 from collections import deque
 
 
@@ -78,14 +79,24 @@ class RKGAGroupingSequencer(BaseGroupingSequencer):
         return self.run_genetic_algorithm(cfg, evaluator, job_list, machines, param, heuristic_sequencers)
 
     def run_genetic_algorithm(self, cfg, evaluator, data_list, machines, param, heuristic_sequencers):
+        """종료 조건: generations, early_stop_count(개선 없는 세대 수),
+        max_evaluations(평가 횟수 예산, 선택), time_limit(초, 선택).
+        실행 후 self.n_evaluations / self.n_generations / self.fitness_cache 를 남긴다
+        (공정 비교용 평가 횟수 보고, 상위 k개 후보 추출에 사용)."""
         best_sequence = list()
         best_fitness = float('inf')
         fitness_cache = dict()
         list_len = len(data_list)
+        self.n_evaluations = 0  # 새로 계산한 평가 횟수 (캐시 적중은 제외). OBRKGA 초기화 평가도 포함
+        start_time = time.time()
+        max_evaluations = param.get('max_evaluations')
+        time_limit = param.get('time_limit')
+        verbose = getattr(cfg, 'verbose', True)
         population = self.initialize_population(cfg, evaluator, data_list, machines, param,
                                                 heuristic_sequencers, fitness_cache)
 
         early_stop_count = 0
+        gen = -1
         with make_fitness_pool(list_len, cfg, evaluator, data_list, machines, maxtasksperchild=100) as pool:
             for gen in range(param['generations']):
                 evaluated_population = []
@@ -100,6 +111,7 @@ class RKGAGroupingSequencer(BaseGroupingSequencer):
                         to_calculate.append(chromosome)
                 if len(to_calculate) > 0:
                     results = pool.map(_evaluate_chromosome, to_calculate)
+                    self.n_evaluations += len(to_calculate)
                     for chromo, (fit, key) in zip(to_calculate, results):
                         evaluated_population.append((chromo, fit))
                         fitness_cache[key] = fit
@@ -113,9 +125,16 @@ class RKGAGroupingSequencer(BaseGroupingSequencer):
                 else:
                     early_stop_count += 1
                 population = self.generate_new_population(evaluated_population, param)
-                print(f"RKGA Gen {gen} Best Fitness: {best_fitness}")
+                if verbose:
+                    print(f"RKGA Gen {gen} Best Fitness: {best_fitness}")
                 if early_stop_count >= param['early_stop_count']:
                     break
+                if max_evaluations is not None and self.n_evaluations >= max_evaluations:
+                    break
+                if time_limit is not None and time.time() - start_time >= time_limit:
+                    break
+        self.n_generations = gen + 1
+        self.fitness_cache = fitness_cache
         cfg.best_fitness = best_fitness
         return best_sequence
 
@@ -249,6 +268,7 @@ class OBRKGAGroupingSequencer(BRKGAGroupingSequencer):
             list_len = len(data_list)
             with make_fitness_pool(list_len, cfg, evaluator, data_list, machines) as pool:
                 results = pool.map(_evaluate_chromosome, sampled_population)
+            self.n_evaluations = getattr(self, 'n_evaluations', 0) + len(sampled_population)
             evaluated_samples = []
             for chromo, (fit, key) in zip(sampled_population, results):
                 evaluated_samples.append((chromo, fit))

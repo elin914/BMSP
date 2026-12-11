@@ -1,0 +1,276 @@
+"""논문 개정(v2)용 파일럿 실험.
+
+사용법 (저장소 루트에서)
+    python model/pilots.py cp          # CP 단계: 상위 k개 후보, 웜스타트/탐색 범위, RCBS-CP 순위 일치도
+    python model/pilots.py oed         # GA 초기화: 평가 횟수를 맞춘 BRKGA vs OBRKGA, job 번호 섞기
+    python model/pilots.py surrogate   # 1단계 평가 방식: RCBS vs 대리 목적함수
+    python model/pilots.py all         # 위 세 개를 차례로
+    --quick : 아주 작게 돌려서 코드만 확인
+
+결과: results/v2_pilots/<이름>_<시각>.csv (실행마다 한 행, 끝날 때마다 바로 기록) + 에러는 .log
+모든 최종 해는 validate.py로 검사하고 결과를 'valid' 열에 남긴다.
+"""
+import argparse
+import copy
+import csv
+import os
+import sys
+import time
+import traceback
+from datetime import datetime
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import pandas as pd
+
+from config import Config
+from data import Data
+from utils import set_random_seed
+from models import test_model_builder
+from validate import validate_solution
+
+SEED = 42
+OUT_DIR = './results/v2_pilots'
+
+# v2 공통 설정: 가상 데이터용 BW/CP, 모든 GA 같은 조기 종료(30), 로그 끔
+V2_CFG = {
+    'scheduler': 'BW', 'integrated_scheduler': 'CP', 'grouper': 'ABFF', 'local_grouper': 'ABFF',
+    'scheduling_sequencer': 'LDD', 'verbose': False, 'cp_log': False,
+    'use_starting_point': True, 'cp_horizon': 'wide', 'cp_objective': 'end_eval',
+    'GAgrouper_parameter': {'early_stop_count': 30},
+}
+
+
+class RowWriter:
+    def __init__(self, name):
+        os.makedirs(OUT_DIR, exist_ok=True)
+        stamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        self.path = os.path.join(OUT_DIR, f'{name}_{stamp}.csv')
+        self.log_path = os.path.splitext(self.path)[0] + '.log'
+        self.header = None
+
+    def write(self, row):
+        if self.header is None:
+            self.header = list(row)
+            with open(self.path, 'w', newline='', encoding='utf-8-sig') as f:
+                csv.writer(f).writerow(self.header)
+        with open(self.path, 'a', newline='', encoding='utf-8-sig') as f:
+            csv.writer(f).writerow([row.get(h, '') for h in self.header])
+
+    def error(self, context):
+        print(f'   !!! [Error] {context}')
+        with open(self.log_path, 'a', encoding='utf-8') as f:
+            f.write(f'[{datetime.now():%H:%M:%S}] {context}\n{traceback.format_exc()}\n')
+
+
+def make_cfg(overrides=None):
+    cfg = Config()
+    for src in (V2_CFG, overrides or {}):
+        for key, value in src.items():
+            if isinstance(value, dict) and isinstance(getattr(cfg, key, None), dict):
+                getattr(cfg, key).update(copy.deepcopy(value))
+            else:
+                setattr(cfg, key, copy.deepcopy(value))
+    return cfg
+
+
+def make_instance(cfg, n_jobs, n_families, problem, shuffle=False):
+    cfg.data_instance.update(total_n_jobs=n_jobs, n_families=n_families, shuffle_jobs=shuffle)
+    cfg.random_seed = SEED + problem
+    set_random_seed(cfg.random_seed)
+    data = Data()
+    data.make_data(cfg)
+    return data
+
+
+def run_phase1(cfg, data, algorithm, algorithm_seed):
+    cfg.grouping_sequencer = algorithm
+    model_s, model_c = test_model_builder(cfg)
+    set_random_seed(algorithm_seed)
+    start = time.time()
+    batch_list, fitness = model_s.solve_phase1(cfg, data.job_list, data.machines)
+    info = {'P1_time': round(time.time() - start, 2), 'P1_bins': len(batch_list), 'P1_fitness': fitness,
+            'n_eval': getattr(model_s.grouping_sequencer, 'n_evaluations', ''),
+            'n_gen': getattr(model_s.grouping_sequencer, 'n_generations', '')}
+    return model_s, model_c, batch_list, info
+
+
+def rcbs_value(cfg, model_s, data, job_sequence):
+    """같은 job 순서로 묶은 결과를 RCBS(LDD+BW) 일정으로 평가 (대리 목적함수 실험에서도 같은 기준으로 비교)"""
+    mode = getattr(cfg, 'grouping_fitness', 'rcbs')
+    cfg.grouping_fitness = 'rcbs'
+    try:
+        return model_s.grouper.create_batch_list(cfg, data.job_list, list(job_sequence), data.machines)
+    finally:
+        cfg.grouping_fitness = mode
+
+
+def top_k_groupings(cfg, model_s, data, k):
+    """GA가 평가한 모든 해 중 fitness 순으로, 배치 수가 최소인 서로 다른 묶음 k개.
+    (사전식 목적이라 배치 수가 더 많은 묶음은 CP를 거쳐도 이길 수 없으므로 제외)"""
+    cache = model_s.grouping_sequencer.fitness_cache
+    ranked = sorted(cache.items(), key=lambda kv: kv[1])
+    best_bins = None
+    seen, result = set(), list()
+    for i, (seq, fit) in enumerate(ranked):
+        if i >= 5000:  # 같은 묶음이 다른 순서로 많이 반복될 수 있으므로 검사 개수 상한
+            break
+        batch_list, rcbs_fit = rcbs_value(cfg, model_s, data, seq)
+        if best_bins is None:
+            best_bins = len(batch_list)
+        if len(batch_list) > best_bins:
+            continue
+        key = frozenset(frozenset(pj.job.idx for pj in b.placed_job_list) for b in batch_list)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append((batch_list, rcbs_fit, fit))
+        if len(result) >= k:
+            break
+    return result
+
+
+def cp_solve(cfg, model_c, batch_list, data, limit, warm=True, horizon='wide'):
+    cfg.cp_search_time_limit = limit
+    cfg.use_starting_point = warm
+    cfg.cp_horizon = horizon
+    start = time.time()
+    schedule_list, fitness = model_c.solve_phase2(cfg, batch_list, data.machines)
+    elapsed = round(time.time() - start, 2)
+    errors = validate_solution(batch_list, schedule_list, data.job_list, data.machines, fitness)
+    status = getattr(model_c.integrated_scheduler, 'solve_status', '')
+    return fitness, status, elapsed, not errors
+
+
+def spearman(xs, ys):
+    if len(xs) < 3 or len(set(xs)) < 2 or len(set(ys)) < 2:
+        return ''
+    s = pd.DataFrame({'x': xs, 'y': ys})
+    return round(s['x'].rank().corr(s['y'].rank()), 3)
+
+
+# ---------------------------------------------------------------------------------------------------------
+def pilot_cp(quick=False):
+    """CP 단계 파일럿.
+    - k1_old  : 최고 묶음 1개, 10초, 웜스타트 없음, 예전 탐색 범위(휴리스틱 종료 시각) -> 예전 방식
+    - k1_10   : 최고 묶음 1개, 10초, 웜스타트 + 넓은 범위 (v2 기본)
+    - k1_20   : 최고 묶음 1개, 20초
+    - topK_2  : 상위 K개 묶음을 각 2초로 풀고 최선 (K=5면 총 10초, K=10이면 총 20초)
+    - spearman: 상위 후보들의 RCBS 값과 CP(2초) 값의 순위 상관
+    """
+    writer = RowWriter('cp')
+    detail = RowWriter('cp_candidates')
+    sizes = [(30, 3)] if quick else [(60, 3), (60, 6), (120, 3), (120, 6)]
+    problems = [0] if quick else [0, 1]
+    seeds = [SEED] if quick else [SEED, SEED + 1, SEED + 2]
+    k_max, short = (3, 1) if quick else (10, 2)
+    lim1, lim2 = (2, 4) if quick else (10, 20)
+    for n, f in sizes:
+        for p in problems:
+            for s in seeds:
+                tag = f'n={n} f={f} p={p} seed={s}'
+                try:
+                    cfg = make_cfg()
+                    data = make_instance(cfg, n, f, p)
+                    model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', s)
+                    row = {'n': n, 'f': f, 'problem': p, 'seed': s, **info}
+                    cands = top_k_groupings(cfg, model_s, data, k_max)
+                    row['n_cands'] = len(cands)
+                    row['rcbs_best'] = cands[0][1]
+                    cp_vals, rcbs_vals, valid = [], [], True
+                    for rank, (bl, rf, gf) in enumerate(cands):
+                        fit, st, el, ok = cp_solve(cfg, model_c, bl, data, short)
+                        valid &= ok
+                        cp_vals.append(fit)
+                        rcbs_vals.append(rf)
+                        detail.write({'n': n, 'f': f, 'problem': p, 'seed': s, 'rank': rank,
+                                      'rcbs': rf, 'cp_short': fit, 'status': st, 'valid': ok})
+                    best_bl = cands[0][0]
+                    for name, lim, warm, hor in [('k1_old', lim1, False, 'heuristic'), ('k1_10', lim1, True, 'wide'),
+                                                 ('k1_20', lim2, True, 'wide')]:
+                        fit, st, el, ok = cp_solve(cfg, model_c, best_bl, data, lim, warm, hor)
+                        row[name], row[name + '_status'] = fit, st
+                        valid &= ok
+                    for k in (5, 10) if not quick else (2, 3):
+                        row[f'top{k}_short'] = min(cp_vals[:k])
+                    row['spearman'] = spearman(rcbs_vals, cp_vals)
+                    row['valid'] = valid
+                    writer.write(row)
+                    print(f'[cp] {tag} | P1 {info["P1_time"]}s bins {info["P1_bins"]} rcbs {row["rcbs_best"]} '
+                          f'| old {row["k1_old"]} k1_10 {row["k1_10"]} k1_20 {row["k1_20"]} '
+                          f'| top-k {[row[c] for c in row if c.startswith("top")]} | rho {row["spearman"]}',
+                          flush=True)
+                except Exception:
+                    writer.error(f'cp {tag}')
+    return writer.path
+
+
+def pilot_oed(quick=False):
+    """평가 횟수 예산을 같게 두고(조기 종료 끔) BRKGA vs OBRKGA, 원래 job 번호 vs 섞은 번호."""
+    writer = RowWriter('oed')
+    sizes = [(30, 3)] if quick else [(60, 3), (60, 6), (120, 3), (120, 6)]
+    seeds = [SEED] if quick else [SEED, SEED + 1, SEED + 2]
+    budget = 3000 if quick else 30000
+    for n, f in sizes:
+        for shuffle in (False, True):
+            for algorithm in ('BRKGA', 'OBRKGA'):
+                for s in seeds:
+                    tag = f'n={n} f={f} shuffle={shuffle} {algorithm} seed={s}'
+                    try:
+                        cfg = make_cfg({'GAgrouper_parameter': {'early_stop_count': 10 ** 9,
+                                                                'max_evaluations': budget}})
+                        data = make_instance(cfg, n, f, 0, shuffle=shuffle)
+                        _, _, _, info = run_phase1(cfg, data, algorithm, s)
+                        writer.write({'n': n, 'f': f, 'shuffle': shuffle, 'algorithm': algorithm, 'seed': s,
+                                      'budget': budget, **info})
+                        print(f'[oed] {tag} | {info}', flush=True)
+                    except Exception:
+                        writer.error(f'oed {tag}')
+    return writer.path
+
+
+def pilot_surrogate(quick=False):
+    """1단계 GA의 평가 방식만 바꾸고(나머지 동일) 최종 CP 결과 비교.
+    rcbs = 제안(일정 휴리스틱으로 간접 평가), relaxed = 용량·RC 무시한 배치별 최소 E/T,
+    due_dev / both_dev = 배치 안 납기(/release) 쌍별 차이 합 (예전 실험 1의 대리 목적함수)"""
+    writer = RowWriter('surrogate')
+    sizes = [(30, 3)] if quick else [(60, 3), (60, 6), (120, 3), (120, 6)]
+    seeds = [SEED] if quick else [SEED, SEED + 1, SEED + 2]
+    limit = 2 if quick else 10
+    for n, f in sizes:
+        for mode in ('rcbs', 'relaxed', 'due_dev', 'both_dev'):
+            for s in seeds:
+                tag = f'n={n} f={f} {mode} seed={s}'
+                try:
+                    cfg = make_cfg({'grouping_fitness': mode})
+                    data = make_instance(cfg, n, f, 0)
+                    model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', s)
+                    best_seq = min(model_s.grouping_sequencer.fitness_cache.items(), key=lambda kv: kv[1])[0]
+                    bl, rcbs_fit = rcbs_value(cfg, model_s, data, best_seq)
+                    fit, st, el, ok = cp_solve(cfg, model_c, bl, data, limit)
+                    writer.write({'n': n, 'f': f, 'mode': mode, 'seed': s, **info, 'bins': len(bl),
+                                  'rcbs': rcbs_fit, 'cp': fit, 'cp_status': st, 'cp_time': el, 'valid': ok})
+                    print(f'[sur] {tag} | bins {len(bl)} rcbs {rcbs_fit} cp {fit} ({info["P1_time"]}s)', flush=True)
+                except Exception:
+                    writer.error(f'surrogate {tag}')
+    return writer.path
+
+
+PILOTS = {'cp': pilot_cp, 'oed': pilot_oed, 'surrogate': pilot_surrogate}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('name', choices=list(PILOTS) + ['all'])
+    parser.add_argument('--quick', action='store_true')
+    args = parser.parse_args()
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    names = list(PILOTS) if args.name == 'all' else [args.name]
+    for name in names:
+        t0 = time.time()
+        path = PILOTS[name](args.quick)
+        print(f'[*] {name} 끝 ({time.time() - t0:.0f}s): {path}', flush=True)
+
+
+if __name__ == '__main__':
+    main()

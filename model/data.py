@@ -265,7 +265,9 @@ class Data:
         bin_size = 10 if cfg.data_instance['size_type'] == 'A' else 100
         self.machines = Machine(cfg.data_instance['n_machines'], bin_size, bin_size)
 
-        job_per_family = int(cfg.data_instance['total_n_jobs'] / cfg.data_instance['n_families'])
+        # 패밀리별 job 수: 나누어떨어지지 않으면 앞 패밀리부터 1개씩 더 (예전에는 나머지 job이 빠졌음)
+        n_jobs, n_fam = cfg.data_instance['total_n_jobs'], cfg.data_instance['n_families']
+        job_per_family = [n_jobs // n_fam + (1 if f < n_jobs % n_fam else 0) for f in range(n_fam)]
         p_time_per_family_list = (
             np.random.choice([2, 4, 10, 16, 20], size=cfg.data_instance['n_families'], p=[0.2, 0.2, 0.3, 0.2, 0.1]))
         family_id_list = np.repeat(np.arange(cfg.data_instance['n_families']), job_per_family)
@@ -288,6 +290,17 @@ class Data:
         self.job_list = [Job(i, int(family_id_list[i]), int(width_list[i]), int(height_list[i]),
                              int(p_time_list[i]), int(release_date_list[i]), int(due_date_list[i]))
                          for i in range(cfg.data_instance['total_n_jobs'])]
+        if cfg.data_instance.get('shuffle_jobs'):
+            self.shuffle_job_order(cfg.random_seed)
+
+    def shuffle_job_order(self, seed):
+        """job 번호를 무작위로 섞는다 (같은 인스턴스, 번호만 다름).
+        생성기는 job을 패밀리 순서대로 번호를 매기므로, 번호 순서에 의존하는 방법(OED 초기화 등)의
+        결과가 이 우연한 순서 덕을 보는지 확인할 때 쓴다. 전역 난수 상태는 건드리지 않는다."""
+        perm = np.random.RandomState(seed + 1000003).permutation(len(self.job_list))
+        old_list = self.job_list
+        self.job_list = [Job(new_idx, j.family, j.width, j.height, j.p_time, j.release_date, j.due_date)
+                         for new_idx, j in enumerate(old_list[k] for k in perm)]
 
     def load_data(self, cfg):
         self.machines = Machine(10, 290, 94)
