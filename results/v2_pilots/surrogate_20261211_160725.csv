@@ -1,0 +1,2 @@
+﻿n,f,mode,seed,P1_time,P1_bins,P1_fitness,n_eval,n_gen,bins,rcbs,cp,cp_status,cp_time,valid
+60,3,rcbs,42,25.83,25,427,90304,103,25,427,373,Feasible,10.02,True
