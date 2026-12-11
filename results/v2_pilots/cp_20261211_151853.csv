@@ -1,0 +1,14 @@
+﻿n,f,problem,seed,P1_time,P1_bins,P1_fitness,n_eval,n_gen,n_cands,rcbs_best,k1_old,k1_old_status,k1_10,k1_10_status,k1_20,k1_20_status,top5_short,top10_short,spearman,valid
+60,3,0,42,27.24,25,427,90304,103,10,427,371,Feasible,373,Feasible,373,Feasible,370,362,0.672,True
+60,3,0,43,31.49,25,437,100504,115,10,437,385,Feasible,385,Feasible,385,Feasible,385,385,0.5,True
+60,3,0,44,36.5,25,442,111554,128,2,442,383,Feasible,376,Feasible,376,Feasible,376,376,,True
+60,3,1,42,40.59,21,192,141295,163,3,192,175,Feasible,175,Feasible,175,Feasible,175,175,,True
+60,3,1,43,22.24,21,211,63954,72,10,211,180,Feasible,180,Feasible,180,Feasible,180,180,0.23,True
+60,3,1,44,58.14,21,191,144698,167,10,191,177,Feasible,177,Feasible,177,Feasible,177,177,,True
+60,6,0,42,27.65,25,449,67354,76,10,449,412,Feasible,412,Feasible,412,Feasible,401,401,-0.043,True
+60,6,0,43,31.41,25,437,91153,104,10,437,411,Feasible,411,Feasible,406,Feasible,400,400,0.338,True
+60,6,0,44,52.24,25,433,137898,159,2,433,399,Feasible,398,Feasible,398,Feasible,400,400,,True
+60,6,1,42,23.18,24,311,63104,71,10,311,224,Feasible,226,Feasible,226,Feasible,225,224,0.193,True
+60,6,1,43,15.98,24,312,59704,67,10,312,244,Feasible,244,Feasible,244,Feasible,239,239,0.142,True
+60,6,1,44,21.47,24,295,80953,92,10,295,231,Feasible,231,Feasible,231,Feasible,231,231,0.571,True
+120,3,0,42,92.7,41,1356,117903,135,10,1356,1160,Feasible,1149,Feasible,1149,Feasible,1149,1149,0.321,True
