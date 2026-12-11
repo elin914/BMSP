@@ -1,0 +1,5 @@
+﻿n,f,problem,exact_bins,exact_et,exact_bound,exact_status1,exact_status2,exact_time,exact_valid,prop_bins,prop_k1,prop_top5,prop_time,prop_valid
+10,2,0,5,10,10,OPTIMAL,OPTIMAL,0.08,True,5,10,10,1.24,True
+10,3,0,6,18,18,OPTIMAL,OPTIMAL,0.32,True,6,18,18,1.28,True
+15,2,0,8,14,14,OPTIMAL,OPTIMAL,0.94,True,8,15,15,1.68,True
+15,3,0,7,41,41,OPTIMAL,OPTIMAL,2.81,True,7,41,41,1.82,True
