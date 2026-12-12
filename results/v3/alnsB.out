@@ -8,3 +8,14 @@
 [alns_cp] n=120 f=3 p=2 seed=43 | bins 40 et 1275 539.97s valid=True
 [alns_cp] n=120 f=3 p=2 seed=44 | bins 40 et 1215 481.16s valid=True
 [alns_cp] n=120 f=3 p=3 seed=42 | bins 42 et 1179 520.85s valid=True
+[alns_cp] n=120 f=3 p=3 seed=43 | bins 42 et 1172 534.56s valid=True
+[alns_cp] n=120 f=3 p=3 seed=44 | bins 42 et 1192 547.93s valid=True
+[alns_cp] n=120 f=3 p=4 seed=42 | bins 35 et 895 514.56s valid=True
+[alns_cp] n=120 f=3 p=4 seed=43 | bins 35 et 956 508.67s valid=True
+[alns_cp] n=120 f=3 p=4 seed=44 | bins 34 et 1116 552.33s valid=True
+[alns_cp] n=120 f=6 p=0 seed=42 | bins 44 et 936 454.73s valid=True
+[alns_cp] n=120 f=6 p=0 seed=43 | bins 44 et 935 461.27s valid=True
+[alns_cp] n=120 f=6 p=0 seed=44 | bins 44 et 926 475.9s valid=True
+[alns_cp] n=120 f=6 p=1 seed=42 | bins 41 et 766 415.34s valid=True
+[alns_cp] n=120 f=6 p=1 seed=43 | bins 41 et 743 441.01s valid=True
+[alns_cp] n=120 f=6 p=1 seed=44 | bins 41 et 742 418.29s valid=True
