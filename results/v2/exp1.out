@@ -308,3 +308,8 @@ EXP1_STOPPED
 [sur_relaxed] n=120 f=3 p=0 seed=43 | bins 41 et 1406 77.69s valid=True
 [sur_relaxed] n=120 f=3 p=0 seed=44 | bins 41 et 1345 70.57s valid=True
 [sur_relaxed] n=120 f=3 p=0 seed=45 | bins 41 et 1328 103.38s valid=True
+[sur_relaxed] n=120 f=3 p=0 seed=46 | bins 41 et 1302 66.3s valid=True
+[sur_due_dev] n=120 f=3 p=0 seed=42 | bins 41 et 1577 84.97s valid=True
+[sur_due_dev] n=120 f=3 p=0 seed=43 | bins 41 et 1378 100.76s valid=True
+[sur_due_dev] n=120 f=3 p=0 seed=44 | bins 41 et 1586 86.91s valid=True
+[sur_due_dev] n=120 f=3 p=0 seed=45 | bins 41 et 1416 85.78s valid=True
