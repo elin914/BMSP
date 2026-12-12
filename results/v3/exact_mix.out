@@ -18,3 +18,14 @@
 [exact] n=15 f=3 p=2 | exact 8/35 (OPTIMAL,OPTIMAL) | prop 8/35 top5 35
 [exact] n=15 f=3 p=3 | exact 9/29 (OPTIMAL,OPTIMAL) | prop 9/29 top5 29
 [exact] n=15 f=3 p=4 | exact 5/15 (OPTIMAL,OPTIMAL) | prop 5/15 top5 15
+[exact] n=20 f=2 p=0 | exact 9/28 (OPTIMAL,FEASIBLE) | prop 9/31 top5 28
+[exact] n=20 f=2 p=1 | exact 6/11 (OPTIMAL,OPTIMAL) | prop 6/11 top5 11
+[exact] n=20 f=2 p=2 | exact 8/33 (OPTIMAL,FEASIBLE) | prop 8/38 top5 38
+[exact] n=20 f=2 p=3 | exact 10/92 (OPTIMAL,FEASIBLE) | prop 10/98 top5 98
+[exact] n=20 f=2 p=4 | exact 8/47 (OPTIMAL,FEASIBLE) | prop 8/47 top5 47
+[exact] n=20 f=3 p=0 | exact 9/63 (OPTIMAL,FEASIBLE) | prop 9/63 top5 63
+[exact] n=20 f=3 p=1 | exact 7/18 (OPTIMAL,OPTIMAL) | prop 7/24 top5 19
+[exact] n=20 f=3 p=2 | exact 9/47 (OPTIMAL,FEASIBLE) | prop 9/47 top5 47
+[exact] n=20 f=3 p=3 | exact 11/54 (OPTIMAL,FEASIBLE) | prop 11/55 top5 54
+[exact] n=20 f=3 p=4 | exact 7/43 (OPTIMAL,OPTIMAL) | prop 7/49 top5 45
+[*] exact_full 끝 (645s): ./results/v2_pilots/exact_full_mix_20261212_093149.csv
