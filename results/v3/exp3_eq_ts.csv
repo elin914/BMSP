@@ -1,0 +1,6 @@
+﻿n,f,problem,method,seed,bins,et,P1_time,p2_time,total_time,P1_bins,P1_fitness,n_eval,n_gen,cp_status,n_cands,valid,commit,fitness
+30,3,0,tabu_eq,42,11,121,3.23,0.22,3.45,11,98,35001,,Optimal,,True,4f813f2,mix
+30,3,0,tabu_eq,43,11,120,3.19,0.15,3.34,11,98,35001,,Optimal,,True,4f813f2,mix
+30,3,0,tabu_eq,44,11,117,3.23,0.17,3.4,11,98,35001,,Optimal,,True,4f813f2,mix
+30,3,1,tabu_eq,42,10,36,3.15,0.04,3.19,10,29,35001,,Optimal,,True,4f813f2,mix
+30,3,1,tabu_eq,43,10,34,3.11,0.04,3.15,10,32,35001,,Optimal,,True,4f813f2,mix

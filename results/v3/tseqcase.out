@@ -1,0 +1,5 @@
+[tabu_eq] n=30 f=3 p=0 seed=42 | bins 11 et 121 3.45s valid=True
+[tabu_eq] n=30 f=3 p=0 seed=43 | bins 11 et 120 3.34s valid=True
+[tabu_eq] n=30 f=3 p=0 seed=44 | bins 11 et 117 3.4s valid=True
+[tabu_eq] n=30 f=3 p=1 seed=42 | bins 10 et 36 3.19s valid=True
+[tabu_eq] n=30 f=3 p=1 seed=43 | bins 10 et 34 3.15s valid=True
