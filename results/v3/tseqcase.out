@@ -88,3 +88,33 @@
 [tabu_eq] n=120 f=6 p=4 seed=42 | bins 37 et 1333 80.68s valid=True
 [tabu_eq] n=120 f=6 p=4 seed=43 | bins 37 et 1383 79.08s valid=True
 [tabu_eq] n=120 f=6 p=4 seed=44 | bins 37 et 1391 80.74s valid=True
+[case] 2013-02-01 seed=42 | jobs 157 bins 17 k1 599 top5 592 valid=True
+[case] 2013-02-01 seed=43 | jobs 157 bins 17 k1 603 top5 603 valid=True
+[case] 2013-02-01 seed=44 | jobs 157 bins 17 k1 592 top5 592 valid=True
+[case] 2013-03-01 seed=42 | jobs 136 bins 14 k1 417 top5 415 valid=True
+[case] 2013-03-01 seed=43 | jobs 136 bins 14 k1 446 top5 446 valid=True
+[case] 2013-03-01 seed=44 | jobs 136 bins 14 k1 484 top5 484 valid=True
+[case] 2013-04-01 seed=42 | jobs 118 bins 11 k1 618 top5 618 valid=True
+[case] 2013-04-01 seed=43 | jobs 118 bins 11 k1 611 top5 611 valid=True
+[case] 2013-04-01 seed=44 | jobs 118 bins 11 k1 631 top5 631 valid=True
+[case] 2013-05-01 seed=42 | jobs 125 bins 12 k1 1253 top5 1183 valid=True
+[case] 2013-05-01 seed=43 | jobs 125 bins 12 k1 1118 top5 1118 valid=True
+[case] 2013-05-01 seed=44 | jobs 125 bins 12 k1 443 top5 443 valid=True
+[case] 2013-06-01 seed=42 | jobs 139 bins 15 k1 1137 top5 1137 valid=True
+[case] 2013-06-01 seed=43 | jobs 139 bins 15 k1 574 top5 574 valid=True
+[case] 2013-06-01 seed=44 | jobs 139 bins 15 k1 1149 top5 1149 valid=True
+[case] 2013-07-01 seed=42 | jobs 159 bins 17 k1 2487 top5 2487 valid=True
+[case] 2013-07-01 seed=43 | jobs 159 bins 17 k1 2487 top5 2487 valid=True
+[case] 2013-07-01 seed=44 | jobs 159 bins 17 k1 2487 top5 2487 valid=True
+[case] 2013-08-01 seed=42 | jobs 178 bins 22 k1 2008 top5 2008 valid=True
+[case] 2013-08-01 seed=43 | jobs 178 bins 23 k1 559 top5 552 valid=True
+[case] 2013-08-01 seed=44 | jobs 178 bins 23 k1 1268 top5 1268 valid=True
+[case] 2013-09-01 seed=42 | jobs 202 bins 24 k1 1031 top5 1029 valid=True
+[case] 2013-09-01 seed=43 | jobs 202 bins 24 k1 966 top5 966 valid=True
+[case] 2013-09-01 seed=44 | jobs 202 bins 24 k1 1370 top5 1318 valid=True
+[case] 2013-10-01 seed=42 | jobs 175 bins 22 k1 1621 top5 1608 valid=True
+[case] 2013-10-01 seed=43 | jobs 175 bins 22 k1 1420 top5 1420 valid=True
+[case] 2013-10-01 seed=44 | jobs 175 bins 22 k1 1314 top5 1314 valid=True
+[case] 2013-11-01 seed=42 | jobs 184 bins 24 k1 1636 top5 1636 valid=True
+[case] 2013-11-01 seed=43 | jobs 184 bins 23 k1 1631 top5 1631 valid=True
+[case] 2013-11-01 seed=44 | jobs 184 bins 24 k1 1729 top5 1706 valid=True
