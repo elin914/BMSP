@@ -1,6 +1,10 @@
 from typing import List
 from data import Job, PlacedJob, Batch, upper_median
 
+# 사전식 목적(배치 수 먼저)을 하나의 수로: 배치 1개 차이가 어떤 E/T 차이보다 커야 한다.
+# 예전 10000은 E/T가 1만을 넘으면 사전식이 깨짐 (현재 실험의 E/T는 최대 약 2천이라 결과는 같음)
+BIN_WEIGHT = 10 ** 6
+
 
 class BaseGrouper:
     def create_batch_list(self, cfg, job_list: List[Job], job_sequence_list: List[int], machines) -> List[Batch]:
@@ -12,8 +16,9 @@ class BaseGrouper:
         if tuple(job_sequence_list) in fitness_cache:
             return fitness_cache[tuple(job_sequence_list)]
         batch_list, fitness = self.create_batch_list(cfg, job_list, job_sequence_list, machines)
-        fitness_cache[tuple(job_sequence_list)] = len(batch_list) * 10000 + fitness
-        return len(batch_list) * 10000 + fitness
+        value = len(batch_list) * BIN_WEIGHT + fitness
+        fitness_cache[tuple(job_sequence_list)] = value
+        return value
 
 
 def _pairwise_abs_sum(values):

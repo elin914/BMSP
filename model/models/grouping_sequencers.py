@@ -319,9 +319,9 @@ class SimAGroupingSequencer(RKGAGroupingSequencer):
         best_seq = current_seq[:]
         best_fitness = current_fitness
 
-        # 파라미터 매핑
-        # param 딕셔너리에서 설정값 가져오기 (없으면 기본값)
-        max_iter = 10000
+        # 파라미터: 반복 횟수 = 평가 횟수 예산 (param['sa_iterations'], 기본 10000)
+        max_iter = param.get('sa_iterations', 10000)
+        self.n_evaluations = 1 + max_iter  # 초기해 1회 + 반복마다 1회
 
         T = 1000.0
         min_T = 0.1
@@ -354,7 +354,8 @@ class SimAGroupingSequencer(RKGAGroupingSequencer):
             if i % 100 == 0 and getattr(cfg, 'verbose', True):
                 print(f"[SA] T={T}, fitness={best_fitness}, Iterations={i}")
 
-        print(f"[SA] Finished. Best Fitness: {best_fitness}")
+        if getattr(cfg, "verbose", True):
+            print(f"[SA] Finished. Best Fitness: {best_fitness}")
         cfg.best_fitness = best_fitness
         return best_seq
 
@@ -386,9 +387,10 @@ class TabuGroupingSequencer(RKGAGroupingSequencer):
         best_seq = current_seq[:]
         best_fitness = current_fitness
 
-        # 파라미터
-        max_iter = 1000
+        # 파라미터: 반복 횟수 × 이웃 50개 = 평가 횟수 (param['tabu_iterations'], 기본 1000)
+        max_iter = param.get('tabu_iterations', 1000)
         num_neighbors = 50
+        self.n_evaluations = 1 + max_iter * num_neighbors
 
         tabu_tenure = 20
         tabu_list = deque(maxlen=tabu_tenure)
@@ -444,6 +446,7 @@ class TabuGroupingSequencer(RKGAGroupingSequencer):
                     print(f"[TS] Iter {it}/{max_iter} |"
                           f" Best Neighbor: {best_neighbor_fit:.2f} | Global Best: {best_fitness:.2f}")
 
-        print(f"[TS] Finished. Best Fitness: {best_fitness}")
+        if getattr(cfg, "verbose", True):
+            print(f"[TS] Finished. Best Fitness: {best_fitness}")
         cfg.best_fitness = best_fitness
         return best_seq

@@ -114,13 +114,14 @@ def load_instance(start, days, data_dir='./data'):
         _stack_blocks(group, lambda w, h, d, m=maker: add_job(w, h, d, m))
 
     horizon = max(j.due_date for j in job_list) + 60
+    cal_end = horizon + 200  # CP 시작/종료 범위의 끝과 같게 (그 너머까지 달력과 정비를 반영)
     # 작업 달력: 날짜별 전체(ALL/빈칸) 행이 기본, 제작처 행이 있으면 그 값으로 덮어씀. WorkingDay=0 또는 악기상=1 -> 휴무
     cal = pd.read_excel(os.path.join(data_dir, 'data.xlsx'), sheet_name='Sheet3')
     cal['제작처'] = cal['제작처'].fillna('ALL')
     holidays = {f: set() for f in FAMILY.values()}
     for day, g in cal.groupby('날짜'):
         rel = int(day) - base
-        if not 0 <= rel <= horizon:
+        if not 0 <= rel <= cal_end:
             continue
         base_row = g[g['제작처'] == 'ALL']
         default_off = bool(not base_row.empty and (base_row.iloc[0].WorkingDay == 0 or base_row.iloc[0].악기상 == 1))
@@ -129,7 +130,7 @@ def load_instance(start, days, data_dir='./data'):
             off = default_off if row.empty else bool(row.iloc[0].WorkingDay == 0 or row.iloc[0].악기상 == 1)
             if off:
                 holidays[f].add(rel)
-    maint = {d - base for d in range(MAINTENANCE[0], MAINTENANCE[1] + 1) if 0 <= d - base <= horizon}
+    maint = {d - base for d in range(MAINTENANCE[0], MAINTENANCE[1] + 1) if 0 <= d - base <= cal_end}
     machines = Machine(N_BARGES, DECK[0], DECK[1])
     return RealInstance(job_list, machines, holidays, maint, horizon, base,
                         name=f'{start_serial}_{days}d')

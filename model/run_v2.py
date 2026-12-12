@@ -57,14 +57,15 @@ def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1, budget=None):
         else:
             t0 = time.time()
             cands = top_k_groupings(cfg, model_s, data, k)
-            best = None
             elapsed = time.time() - t0  # 후보 추출 시간도 2단계 시간에 포함
+            results = []
             for bl, _, _ in cands:
                 r = _cp_on(cfg, model_c, bl, data, CP_LIMIT / len(cands))
                 elapsed += r['p2_time']
-                if best is None or r['et'] < best['et']:
-                    best = r
-            res = dict(best, p2_time=round(elapsed, 2), n_cands=len(cands))
+                results.append(r)
+            best = min(results, key=lambda r: r['et'])
+            # valid: 모든 후보의 CP 해가 검증을 통과했는지 (선택된 해만이 아니라)
+            res = dict(best, p2_time=round(elapsed, 2), n_cands=len(cands), valid=all(r['valid'] for r in results))
         return {**info, **res}
     return run
 
@@ -72,6 +73,22 @@ def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1, budget=None):
 def m_rule_cp(sequencer):
     def run(n, f, p, seed, shuffle):
         cfg = make_cfg()
+        data = make_instance(cfg, n, f, p, shuffle)
+        model_s, model_c, batch_list, info = run_phase1(cfg, data, sequencer, seed)
+        return {**info, **_cp_on(cfg, model_c, batch_list, data)}
+    return run
+
+
+# 평가 횟수 예산을 GA(제안 방법)와 맞춘 SA/Tabu: 실험 1의 제안 방법 평가 횟수 중앙값(규모별)에 맞춤
+EQ_BUDGET = {30: 35000, 60: 100000, 120: 150000}
+
+
+def m_meta_eq(sequencer):
+    def run(n, f, p, seed, shuffle):
+        budget = EQ_BUDGET[n]
+        key = 'sa_iterations' if sequencer == 'SimA' else 'tabu_iterations'
+        value = budget if sequencer == 'SimA' else budget // 50
+        cfg = make_cfg({'GAgrouper_parameter': {key: value}})
         data = make_instance(cfg, n, f, p, shuffle)
         model_s, model_c, batch_list, info = run_phase1(cfg, data, sequencer, seed)
         return {**info, **_cp_on(cfg, model_c, batch_list, data)}
@@ -108,6 +125,8 @@ METHODS = {
     'sa_area_cp': (m_rule_cp('SA'), False),
     'sima_cp': (m_rule_cp('SimA'), True),
     'tabu_cp': (m_rule_cp('Tabu'), True),
+    'sima_eq': (m_meta_eq('SimA'), True),     # 평가 예산 = GA 수준 (EQ_BUDGET)
+    'tabu_eq': (m_meta_eq('Tabu'), True),
     'gaga': (m_gaga, True),
 }
 
@@ -116,6 +135,7 @@ EXPERIMENTS = {
     'exp1': ['prop', 'sur_relaxed', 'sur_due_dev', 'sur_both_dev'],
     'exp2': ['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 평가 예산 동일 (부록용)
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
+    'exp3_eq': ['sima_eq', 'tabu_eq'],   # 코드 검토 후 추가: SA/Tabu를 GA와 같은 평가 예산으로
 }
 
 

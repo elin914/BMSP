@@ -85,6 +85,7 @@ def fig_cp_gain(paths, out):
     """같은 묶음에서 RCBS 일정 대비 CP 일정의 E/T 감소율 (제안 방법, 크기별 평균)"""
     d = pd.concat([pd.read_csv(p, encoding='utf-8-sig') for p in paths], ignore_index=True)
     d = d[(d['method'] == 'prop') & d['et'].notna() & d['P1_fitness'].notna()]
+    d = d.drop_duplicates(['n', 'f', 'problem', 'seed'])  # exp1과 exp3에 같은 실행이 있으면 한 번만
     d['gain'] = (d['P1_fitness'] - d['et']) / d['P1_fitness'] * 100
     g = d.groupby(['n', 'f'])['gain'].mean()
     fig, ax = plt.subplots(figsize=(4.6, 2.6))

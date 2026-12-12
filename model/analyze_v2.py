@@ -30,7 +30,8 @@ def load(paths):
 def add_metrics(d):
     key = ['n', 'f', 'problem']
     d['score'] = d['bins'] * BIG + d['et']
-    best = d.loc[d.groupby(key)['score'].idxmin(), key + ['bins', 'et']].rename(
+    ok = d[d['valid']]  # 최고해(BKS)는 검증을 통과한 해 중에서만
+    best = ok.loc[ok.groupby(key)['score'].idxmin(), key + ['bins', 'et']].rename(
         columns={'bins': 'bks_bins', 'et': 'bks_et'})
     d = d.merge(best, on=key)
     d['dbins'] = d['bins'] - d['bks_bins']
@@ -57,14 +58,22 @@ def tests(d, ref):
         lines.append(f'- Friedman: χ²={stat:.2f}, p={p:.3g} (인스턴스 {per.shape[0]}개)')
         lines.append('- 평균 순위: ' + ', '.join(f'{m} {r:.2f}' for m, r in ranks.items()))
     if ref in per:
+        rows = []
         for c in per.columns:
             if c == ref:
                 continue
             diff = per[c] - per[ref]
-            if (diff != 0).any():
-                p = stats.wilcoxon(per[ref], per[c]).pvalue
-                lines.append(f'- Wilcoxon {ref} vs {c}: {ref}가 더 좋음 {int((diff > 0).sum())}, 같음 '
-                             f'{int((diff == 0).sum())}, 더 나쁨 {int((diff < 0).sum())}, p={p:.3g}')
+            p = stats.wilcoxon(per[ref], per[c]).pvalue if (diff != 0).any() else 1.0
+            rows.append([c, int((diff > 0).sum()), int((diff == 0).sum()), int((diff < 0).sum()), p])
+        # Holm 보정 (기준 방법 대 나머지 여러 방법 비교)
+        order = sorted(range(len(rows)), key=lambda i: rows[i][4])
+        running = 0.0
+        for rank, i in enumerate(order):
+            running = max(running, min(1.0, (len(rows) - rank) * rows[i][4]))
+            rows[i].append(running)
+        for c, better, same, worse, p, p_holm in rows:
+            lines.append(f'- Wilcoxon {ref} vs {c}: {ref}가 더 좋음 {better}, 같음 {same}, 더 나쁨 {worse}, '
+                         f'p={p:.3g} (Holm 보정 {p_holm:.3g})')
     return '\n'.join(lines)
 
 
