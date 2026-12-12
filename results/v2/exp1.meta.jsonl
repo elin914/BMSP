@@ -1,1 +1,2 @@
 {"commit": "1edfa70", "started": "2026-12-11T18:20:36", "methods": ["prop", "sur_relaxed", "sur_due_dev"], "sizes": [[60, 3], [60, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 5, "shuffle": true, "cp_limit": 10}
+{"commit": "6181ba5", "started": "2026-12-12T00:42:36", "methods": ["prop", "sur_relaxed", "sur_due_dev"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 5, "shuffle": true, "cp_limit": 10}
