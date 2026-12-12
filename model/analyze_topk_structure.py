@@ -19,6 +19,7 @@ from scipy.optimize import linear_sum_assignment
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import pilots
 from pilots import SEED, make_cfg, make_instance, run_phase1, top_k_groupings, cp_solve
 from run_v2 import ALL_SIZES
 
@@ -41,9 +42,15 @@ def main():
     parser.add_argument('--problems', nargs='*', type=int, default=[0, 1, 2, 3, 4])
     parser.add_argument('--k', type=int, default=5)
     parser.add_argument('--short', type=float, default=2)
-    parser.add_argument('--out', default='results/v2/topk_structure.csv')
+    parser.add_argument('--out', default=None, help='기본: results/v2/topk_structure.csv (rcbs), results/v3/... (그 외)')
+    parser.add_argument('--fitness', default=None, help='1단계 기본 평가 (rcbs / mix)')
     args = parser.parse_args()
+    if args.fitness:
+        pilots.set_default_fitness(args.fitness)
+    fitness = pilots.V2_CFG['grouping_fitness']
+    args.out = args.out or ('results/v2/topk_structure.csv' if fitness == 'rcbs' else 'results/v3/topk_structure.csv')
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
     sizes = [tuple(map(int, s.split('x'))) for s in args.sizes] if args.sizes else ALL_SIZES
     header = ['n', 'f', 'problem', 'seed', 'rank', 'bins', 'moved', 'same_batches', 'diff_batches', 'rcbs', 'cp',
               'valid']
