@@ -1,0 +1,2 @@
+[batc] n=30 f=3 p=0 seed=42 | bins 12 et 189 0.2s valid=True
+[batc_cp] n=30 f=3 p=0 seed=42 | bins 12 et 134 0.53s valid=True
