@@ -31,8 +31,9 @@ def _style(ax):
 
 
 def fig_exp1(parts, out):
-    """실험 1: 1단계 평가 방식별 E/T RPD (인스턴스별 최고해 기준, 배치 수가 같은 실행).
-    parts = [(csv 경로, {원래 방법 이름: 그림 이름})]"""
+    """실험 1: 1단계 평가 방식별 E/T RPD (BKS 기준, BKS 배치 수에 도달한 실행).
+    parts = [(csv 경로, {원래 방법 이름: 그림 이름})]. v3 결과가 있으면 표 4와 같은 BKS(paper_tables.load:
+    원고에 보고하는 모든 실행 중 최선)를 쓰고, 없으면 실험 1 안의 최선을 쓴다."""
     frames = []
     for path, rename in parts:
         x = pd.read_csv(path, encoding='utf-8-sig')
@@ -43,6 +44,11 @@ def fig_exp1(parts, out):
     key = ['n', 'f', 'problem']
     d['score'] = d['bins'] * 10 ** 6 + d['et']
     best = d.loc[d.groupby(key)['score'].idxmin(), key + ['bins', 'et']].rename(columns={'bins': 'bb', 'et': 'be'})
+    if 'mix' in set(d.method):
+        from paper_tables import load
+        allruns = load(ROOT)
+        best = allruns.groupby(key)[['bks_bins', 'bks_et']].first().reset_index().rename(
+            columns={'bks_bins': 'bb', 'bks_et': 'be'})
     d = d.merge(best, on=key)
     d = d[d['bins'] == d['bb']]
     d['rpd'] = (d['et'] - d['be']) / d['be'].clip(lower=1) * 100
