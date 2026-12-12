@@ -41,7 +41,7 @@ LABELS = {
     'sima_cp': 'SA + CP', 'tabu_cp': 'Tabu search + CP', 'sima_eq': 'SA + CP, equal budget',
     'tabu_eq': 'Tabu search + CP, equal budget', 'la_cp': 'Largest area + CP', 'edd_cp': 'EDD + CP',
     'sst_cp': 'Smallest slack + CP',
-    'batc': 'BATC dispatching', 'batc_cp': 'BATC + CP', 'alns_cp': 'ALNS + CP, equal evaluations',
+    'batc': 'BATC dispatching', 'batc_cp': 'BATC + CP', 'alns_cp': 'ALNS + CP, same budget',
     'alns_t120': 'ALNS + CP, 120 s', 'cpsat120': 'CP-SAT model, 120 s', 'prop_t120': 'Framework, 120 s',
 }
 
