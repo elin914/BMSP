@@ -1,0 +1,2 @@
+﻿n,f,problem,method,seed,bins,et,P1_time,p2_time,total_time,P1_bins,P1_fitness,n_eval,n_gen,cp_status,n_cands,valid,commit
+30,3,0,prop_gbff,42,11,123,4.03,0.24,4.27,11,131,54542,64,Optimal,,True,d469032
