@@ -216,3 +216,5 @@ CHUNK_END 06:21
 [prop_rbff_bws] n=120 f=6 p=2 seed=43 | bins 45 et 1061 143.01s valid=True
 [prop_rbff_bws] n=120 f=6 p=2 seed=44 | bins 45 et 1009 157.11s valid=True
 [sur_mix] n=120 f=6 p=3 seed=42 | bins 42 et 1241 104.76s valid=True
+[sur_mix] n=120 f=6 p=3 seed=43 | bins 42 et 1246 95.29s valid=True
+CHUNK_END 08:18
