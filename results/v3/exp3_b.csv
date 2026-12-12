@@ -1,0 +1,2 @@
+﻿n,f,problem,method,seed,bins,et,P1_time,p2_time,total_time,P1_bins,P1_fitness,n_eval,n_gen,cp_status,n_cands,valid,commit,fitness
+30,3,0,gaga,42,11,124,3.61,0.64,4.25,11,98,33299,39,,,True,4f813f2,mix
