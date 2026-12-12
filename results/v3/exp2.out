@@ -1,1 +1,79 @@
 [exp2] n=30 f=3 p=0 seed=42 | P1 3.53s bins 11 cands 10 | rcbs 132 k1 120 old 120 2x 120 top5 117 top10 117 | rho -0.33 valid=True
+[exp2] n=30 f=3 p=0 seed=43 | P1 3.0s bins 11 cands 10 | rcbs 133 k1 117 old 117 2x 117 top5 117 top10 117 | rho -0.198 valid=True
+[exp2] n=30 f=3 p=0 seed=44 | P1 3.45s bins 11 cands 10 | rcbs 133 k1 117 old 117 2x 117 top5 117 top10 117 | rho -0.408 valid=True
+[exp2] n=30 f=3 p=1 seed=42 | P1 6.63s bins 10 cands 10 | rcbs 38 k1 36 old 36 2x 36 top5 36 top10 33 | rho 0.743 valid=True
+[exp2] n=30 f=3 p=1 seed=43 | P1 5.74s bins 10 cands 10 | rcbs 39 k1 37 old 37 2x 37 top5 33 top10 33 | rho -0.146 valid=True
+[exp2] n=30 f=3 p=1 seed=44 | P1 4.8s bins 10 cands 10 | rcbs 39 k1 33 old 33 2x 33 top5 33 top10 33 | rho 0.354 valid=True
+[exp2] n=30 f=3 p=2 seed=42 | P1 2.74s bins 14 cands 10 | rcbs 104 k1 83 old 83 2x 83 top5 81 top10 81 | rho 0.205 valid=True
+[exp2] n=30 f=3 p=2 seed=43 | P1 2.86s bins 14 cands 10 | rcbs 104 k1 83 old 83 2x 83 top5 81 top10 81 | rho 0.205 valid=True
+[exp2] n=30 f=3 p=2 seed=44 | P1 3.48s bins 14 cands 10 | rcbs 108 k1 91 old 91 2x 91 top5 81 top10 81 | rho 0.54 valid=True
+[exp2] n=30 f=3 p=3 seed=42 | P1 5.73s bins 12 cands 2 | rcbs 128 k1 117 old 117 2x 117 top5 117 top10 117 | rho  valid=True
+[exp2] n=30 f=3 p=3 seed=43 | P1 3.39s bins 12 cands 10 | rcbs 128 k1 117 old 117 2x 117 top5 117 top10 117 | rho 0.894 valid=True
+[exp2] n=30 f=3 p=3 seed=44 | P1 3.53s bins 12 cands 10 | rcbs 128 k1 117 old 117 2x 117 top5 117 top10 117 | rho 0.894 valid=True
+[exp2] n=30 f=3 p=4 seed=42 | P1 2.84s bins 8 cands 10 | rcbs 72 k1 70 old 70 2x 70 top5 68 top10 68 | rho 0.784 valid=True
+[exp2] n=30 f=3 p=4 seed=43 | P1 2.53s bins 8 cands 10 | rcbs 71 k1 68 old 68 2x 68 top5 68 top10 68 | rho 0.851 valid=True
+[exp2] n=30 f=3 p=4 seed=44 | P1 2.6s bins 8 cands 10 | rcbs 72 k1 68 old 68 2x 68 top5 68 top10 68 | rho 0.784 valid=True
+[exp2] n=30 f=6 p=0 seed=42 | P1 3.1s bins 12 cands 10 | rcbs 78 k1 73 old 73 2x 73 top5 69 top10 69 | rho -0.052 valid=True
+[exp2] n=30 f=6 p=0 seed=43 | P1 3.34s bins 12 cands 10 | rcbs 78 k1 73 old 73 2x 73 top5 69 top10 69 | rho -0.052 valid=True
+[exp2] n=30 f=6 p=0 seed=44 | P1 3.71s bins 12 cands 10 | rcbs 77 k1 73 old 73 2x 73 top5 69 top10 69 | rho 0.04 valid=True
+[exp2] n=30 f=6 p=1 seed=42 | P1 2.92s bins 12 cands 8 | rcbs 76 k1 69 old 69 2x 69 top5 65 top10 65 | rho -0.078 valid=True
+[exp2] n=30 f=6 p=1 seed=43 | P1 2.85s bins 12 cands 8 | rcbs 76 k1 69 old 69 2x 69 top5 65 top10 65 | rho -0.078 valid=True
+[exp2] n=30 f=6 p=1 seed=44 | P1 3.48s bins 12 cands 10 | rcbs 76 k1 69 old 69 2x 69 top5 65 top10 65 | rho 0.05 valid=True
+[exp2] n=30 f=6 p=2 seed=42 | P1 3.45s bins 15 cands 1 | rcbs 105 k1 94 old 94 2x 94 top5 94 top10 94 | rho  valid=True
+[exp2] n=30 f=6 p=2 seed=43 | P1 3.65s bins 15 cands 4 | rcbs 105 k1 94 old 94 2x 94 top5 94 top10 94 | rho 0.775 valid=True
+[exp2] n=30 f=6 p=2 seed=44 | P1 3.34s bins 15 cands 1 | rcbs 105 k1 94 old 94 2x 94 top5 94 top10 94 | rho  valid=True
+[exp2] n=30 f=6 p=3 seed=42 | P1 3.68s bins 15 cands 3 | rcbs 103 k1 89 old 89 2x 89 top5 84 top10 84 | rho -0.5 valid=True
+[exp2] n=30 f=6 p=3 seed=43 | P1 3.28s bins 15 cands 3 | rcbs 103 k1 89 old 89 2x 89 top5 84 top10 84 | rho -0.5 valid=True
+[exp2] n=30 f=6 p=3 seed=44 | P1 3.49s bins 15 cands 3 | rcbs 104 k1 89 old 89 2x 89 top5 84 top10 84 | rho -0.5 valid=True
+[exp2] n=30 f=6 p=4 seed=42 | P1 3.01s bins 10 cands 3 | rcbs 131 k1 125 old 125 2x 125 top5 122 top10 122 | rho -0.5 valid=True
+[exp2] n=30 f=6 p=4 seed=43 | P1 2.7s bins 10 cands 8 | rcbs 131 k1 125 old 125 2x 125 top5 122 top10 120 | rho 0.136 valid=True
+[exp2] n=30 f=6 p=4 seed=44 | P1 2.76s bins 10 cands 3 | rcbs 131 k1 125 old 125 2x 125 top5 122 top10 122 | rho -0.5 valid=True
+[exp2] n=60 f=3 p=0 seed=42 | P1 19.14s bins 25 cands 10 | rcbs 464 k1 380 old 389 2x 380 top5 378 top10 376 | rho 0.146 valid=True
+[exp2] n=60 f=3 p=0 seed=43 | P1 19.54s bins 25 cands 2 | rcbs 467 k1 382 old 387 2x 382 top5 385 top10 385 | rho  valid=True
+[exp2] n=60 f=3 p=0 seed=44 | P1 18.43s bins 25 cands 3 | rcbs 500 k1 411 old 409 2x 405 top5 405 top10 405 | rho 1.0 valid=True
+[exp2] n=60 f=3 p=1 seed=42 | P1 18.65s bins 21 cands 10 | rcbs 205 k1 176 old 176 2x 176 top5 167 top10 167 | rho -0.504 valid=True
+[exp2] n=60 f=3 p=1 seed=43 | P1 24.97s bins 21 cands 8 | rcbs 185 k1 175 old 175 2x 175 top5 170 top10 170 | rho -0.39 valid=True
+[exp2] n=60 f=3 p=1 seed=44 | P1 23.53s bins 21 cands 10 | rcbs 196 k1 169 old 169 2x 168 top5 169 top10 169 | rho 0.237 valid=True
+[exp2] n=60 f=3 p=2 seed=42 | P1 21.56s bins 21 cands 10 | rcbs 354 k1 327 old 327 2x 327 top5 319 top10 319 | rho 0.373 valid=True
+[exp2] n=60 f=3 p=2 seed=43 | P1 24.77s bins 21 cands 9 | rcbs 354 k1 327 old 327 2x 327 top5 317 top10 317 | rho -0.255 valid=True
+[exp2] n=60 f=3 p=2 seed=44 | P1 21.61s bins 21 cands 10 | rcbs 392 k1 324 old 324 2x 324 top5 315 top10 315 | rho -0.646 valid=True
+[exp2] n=60 f=3 p=3 seed=42 | P1 20.38s bins 26 cands 10 | rcbs 694 k1 582 old 584 2x 582 top5 582 top10 580 | rho -0.219 valid=True
+[exp2] n=60 f=3 p=3 seed=43 | P1 25.42s bins 26 cands 1 | rcbs 681 k1 580 old 580 2x 580 top5 580 top10 580 | rho  valid=True
+[exp2] n=60 f=3 p=3 seed=44 | P1 28.71s bins 26 cands 1 | rcbs 703 k1 589 old 588 2x 589 top5 589 top10 589 | rho  valid=True
+[exp2] n=60 f=3 p=4 seed=42 | P1 23.36s bins 19 cands 9 | rcbs 357 k1 308 old 305 2x 305 top5 303 top10 303 | rho 0.633 valid=True
+[exp2] n=60 f=3 p=4 seed=43 | P1 21.07s bins 19 cands 10 | rcbs 359 k1 288 old 288 2x 288 top5 286 top10 286 | rho 0.444 valid=True
+[exp2] n=60 f=3 p=4 seed=44 | P1 24.94s bins 19 cands 10 | rcbs 359 k1 288 old 288 2x 288 top5 287 top10 287 | rho -0.194 valid=True
+[exp2] n=60 f=6 p=0 seed=42 | P1 16.02s bins 25 cands 10 | rcbs 452 k1 405 old 405 2x 405 top5 405 top10 405 | rho 0.246 valid=True
+[exp2] n=60 f=6 p=0 seed=43 | P1 19.96s bins 25 cands 10 | rcbs 461 k1 405 old 405 2x 405 top5 399 top10 399 | rho -0.855 valid=True
+[exp2] n=60 f=6 p=0 seed=44 | P1 17.93s bins 25 cands 10 | rcbs 447 k1 398 old 398 2x 395 top5 395 top10 395 | rho -0.375 valid=True
+[exp2] n=60 f=6 p=1 seed=42 | P1 15.81s bins 24 cands 10 | rcbs 308 k1 223 old 221 2x 223 top5 223 top10 222 | rho -0.035 valid=True
+[exp2] n=60 f=6 p=1 seed=43 | P1 14.65s bins 24 cands 10 | rcbs 309 k1 224 old 222 2x 224 top5 222 top10 221 | rho 0.552 valid=True
+[exp2] n=60 f=6 p=1 seed=44 | P1 16.39s bins 24 cands 10 | rcbs 309 k1 224 old 222 2x 224 top5 223 top10 222 | rho -0.302 valid=True
+[exp2] n=60 f=6 p=2 seed=42 | P1 16.09s bins 23 cands 10 | rcbs 385 k1 302 old 316 2x 302 top5 302 top10 302 | rho 0.579 valid=True
+[exp2] n=60 f=6 p=2 seed=43 | P1 18.62s bins 23 cands 7 | rcbs 377 k1 308 old 309 2x 308 top5 308 top10 302 | rho 0.365 valid=True
+[exp2] n=60 f=6 p=2 seed=44 | P1 15.08s bins 23 cands 10 | rcbs 352 k1 322 old 321 2x 322 top5 308 top10 308 | rho 0.42 valid=True
+[exp2] n=60 f=6 p=3 seed=42 | P1 17.52s bins 28 cands 10 | rcbs 513 k1 393 old 409 2x 393 top5 393 top10 379 | rho 0.104 valid=True
+[exp2] n=60 f=6 p=3 seed=43 | P1 20.07s bins 28 cands 10 | rcbs 521 k1 417 old 409 2x 417 top5 403 top10 403 | rho 0.168 valid=True
+[exp2] n=60 f=6 p=3 seed=44 | P1 23.51s bins 28 cands 1 | rcbs 525 k1 409 old 416 2x 409 top5 409 top10 409 | rho  valid=True
+[exp2] n=60 f=6 p=4 seed=42 | P1 15.09s bins 19 cands 10 | rcbs 388 k1 319 old 319 2x 319 top5 319 top10 319 | rho 0.795 valid=True
+[exp2] n=60 f=6 p=4 seed=43 | P1 14.37s bins 19 cands 10 | rcbs 388 k1 319 old 319 2x 319 top5 319 top10 319 | rho 0.91 valid=True
+[exp2] n=60 f=6 p=4 seed=44 | P1 17.89s bins 19 cands 10 | rcbs 388 k1 319 old 319 2x 319 top5 319 top10 319 | rho 0.455 valid=True
+[exp2] n=120 f=3 p=0 seed=42 | P1 84.5s bins 41 cands 1 | rcbs 1355 k1 1146 old 1137 2x 1146 top5 1146 top10 1146 | rho  valid=True
+[exp2] n=120 f=3 p=0 seed=43 | P1 77.04s bins 41 cands 1 | rcbs 1340 k1 1202 old 1209 2x 1202 top5 1204 top10 1204 | rho  valid=True
+[exp2] n=120 f=3 p=0 seed=44 | P1 85.89s bins 41 cands 8 | rcbs 1332 k1 1204 old 1195 2x 1203 top5 1197 top10 1195 | rho -0.195 valid=True
+[exp2] n=120 f=3 p=1 seed=42 | P1 87.15s bins 40 cands 10 | rcbs 795 k1 505 old 531 2x 505 top5 517 top10 517 | rho 0.601 valid=True
+[exp2] n=120 f=3 p=1 seed=43 | P1 86.48s bins 40 cands 10 | rcbs 762 k1 539 old 539 2x 539 top5 528 top10 528 | rho -0.031 valid=True
+[exp2] n=120 f=3 p=1 seed=44 | P1 104.65s bins 40 cands 3 | rcbs 712 k1 518 old 518 2x 518 top5 483 top10 483 | rho -1.0 valid=True
+[exp2] n=120 f=3 p=2 seed=42 | P1 70.69s bins 40 cands 3 | rcbs 1638 k1 1355 old 1351 2x 1355 top5 1355 top10 1355 | rho  valid=True
+[exp2] n=120 f=3 p=2 seed=43 | P1 103.38s bins 40 cands 3 | rcbs 1642 k1 1357 old 1361 2x 1357 top5 1357 top10 1357 | rho  valid=True
+[exp2] n=120 f=3 p=2 seed=44 | P1 74.37s bins 40 cands 2 | rcbs 1693 k1 1329 old 1334 2x 1329 top5 1329 top10 1329 | rho  valid=True
+[exp2] n=120 f=3 p=3 seed=42 | P1 77.13s bins 42 cands 7 | rcbs 1633 k1 1210 old 1219 2x 1210 top5 1215 top10 1215 | rho  valid=True
+[exp2] n=120 f=3 p=3 seed=43 | P1 94.34s bins 42 cands 2 | rcbs 1685 k1 1314 old 1301 2x 1304 top5 1311 top10 1311 | rho  valid=True
+[exp2] n=120 f=3 p=3 seed=44 | P1 86.78s bins 42 cands 10 | rcbs 1636 k1 1191 old 1171 2x 1191 top5 1175 top10 1171 | rho  valid=True
+[exp2] n=120 f=3 p=4 seed=42 | P1 97.22s bins 34 cands 1 | rcbs 1208 k1 1040 old 1064 2x 1040 top5 1051 top10 1051 | rho  valid=True
+[exp2] n=120 f=3 p=4 seed=43 | P1 29.82s bins 35 cands 10 | rcbs 1712 k1 1234 old 1240 2x 1234 top5 1217 top10 1217 | rho -0.006 valid=True
+[exp2] n=120 f=3 p=4 seed=44 | P1 50.2s bins 34 cands 2 | rcbs 2247 k1 1309 old 1289 2x 1309 top5 1323 top10 1323 | rho  valid=True
+[exp2] n=120 f=6 p=0 seed=42 | P1 120.82s bins 44 cands 9 | rcbs 1116 k1 879 old 879 2x 869 top5 882 top10 882 | rho 0.374 valid=True
+[exp2] n=120 f=6 p=0 seed=43 | P1 113.27s bins 44 cands 10 | rcbs 1134 k1 904 old 910 2x 904 top5 890 top10 890 | rho -0.013 valid=True
+[exp2] n=120 f=6 p=0 seed=44 | P1 79.07s bins 44 cands 2 | rcbs 1148 k1 942 old 911 2x 918 top5 954 top10 954 | rho  valid=True
+[exp2] n=120 f=6 p=1 seed=42 | P1 99.25s bins 41 cands 2 | rcbs 962 k1 685 old 715 2x 684 top5 686 top10 686 | rho  valid=True
