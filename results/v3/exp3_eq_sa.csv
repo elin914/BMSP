@@ -1,0 +1,2 @@
+﻿n,f,problem,method,seed,bins,et,P1_time,p2_time,total_time,P1_bins,P1_fitness,n_eval,n_gen,cp_status,n_cands,valid,commit,fitness
+30,3,0,sima_eq,42,11,117,12.61,0.31,12.92,11,98,35001,,Optimal,,True,4f813f2,mix
