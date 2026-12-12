@@ -81,6 +81,32 @@ def fig_cp_rank(path, out):
     plt.close(fig)
 
 
+
+def fig_cp_split(path, out):
+    """실험 2: 같은 묶음에 CP 시간을 두 배(10->20초) vs 같은 10초를 상위 5개 묶음에 나눔 (최고 1개 10초 대비 E/T 감소율)"""
+    d = pd.read_csv(path, encoding='utf-8-sig').drop_duplicates(['n', 'f', 'problem', 'seed'])
+    d['x2'] = (d['k1'] - d['k1_2x']) / d['k1'] * 100
+    d['t5'] = (d['k1'] - d['top5']) / d['k1'] * 100
+    g = d.groupby(['n', 'f'])[['x2', 't5']].mean()
+    fig, ax = plt.subplots(figsize=(5.6, 2.7))
+    x = np.arange(len(g))
+    width = 0.36
+    series = [('x2', 'Best grouping, CP time doubled (20 s)'), ('t5', 'Best five groupings, 2 s each (10 s)')]
+    for i, (col, label) in enumerate(series):
+        bars = ax.bar(x + (i - 0.5) * width, g[col].values, width, color=SERIES[i], label=label,
+                      edgecolor='white', lw=1)
+        for b, v in zip(bars, g[col].values):
+            ax.text(b.get_x() + b.get_width() / 2, v + 0.04, f'{v:.1f}', ha='center', va='bottom', fontsize=7,
+                    color=TEXT)
+    ax.set_xticks(x, [f'{n}×{f}' for n, f in g.index])
+    ax.set_xlabel('Instance size (jobs × families)')
+    ax.set_ylabel('E/T reduction vs best\ngrouping, 10 s (%)')
+    _style(ax)
+    ax.legend(frameon=False, fontsize=7.5, ncol=2, loc='upper left', bbox_to_anchor=(0, 1.17))
+    fig.savefig(out, dpi=220, bbox_inches='tight')
+    plt.close(fig)
+
+
 def fig_cp_gain(paths, out):
     """같은 묶음에서 RCBS 일정 대비 CP 일정의 E/T 감소율 (제안 방법, 크기별 평균)"""
     d = pd.concat([pd.read_csv(p, encoding='utf-8-sig') for p in paths], ignore_index=True)
@@ -108,7 +134,13 @@ def main():
     if os.path.exists(exp1):
         fig_exp1(exp1, os.path.join(OUT, 'fig_exp1_rpd.png'))
         made.append('fig_exp1_rpd.png')
-    cand = _latest('results/v2_pilots/cp_candidates_2*.csv')
+    exp2 = os.path.join(ROOT, 'results/v2/exp2_cp.csv')
+    if os.path.exists(exp2):
+        fig_cp_split(exp2, os.path.join(OUT, 'fig_cp_split.png'))
+        made.append('fig_cp_split.png')
+    cand = os.path.join(ROOT, 'results/v2/exp2_cp_candidates.csv')
+    if not os.path.exists(cand):
+        cand = _latest('results/v2_pilots/cp_candidates_2*.csv')
     if cand:
         fig_cp_rank(cand, os.path.join(OUT, 'fig_cp_rank.png'))
         made.append('fig_cp_rank.png')
