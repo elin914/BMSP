@@ -28,11 +28,11 @@ def main():
              f'- 실행 {len(run)}회, 검증 통과 {int(run["valid"].astype(str).str.lower().eq("true").sum())}회, '
              f'후보 행 {len(cand)}개', '']
 
-    run['gain'] = (run['rcbs_best'] - run['k1']) / run['rcbs_best'] * 100
-    run['old_vs'] = (run['k1_old'] - run['k1']) / run['k1'] * 100
-    run['x2_vs'] = (run['k1'] - run['k1_2x']) / run['k1'] * 100
-    run['top5_vs'] = (run['k1'] - run['top5']) / run['k1'] * 100
-    run['top10_vs'] = (run['k1_2x'] - run['top10']) / run['k1_2x'] * 100
+    run['gain'] = (run['rcbs_best'] - run['k1']) / run['rcbs_best'].clip(lower=1) * 100
+    run['old_vs'] = (run['k1_old'] - run['k1']) / run['k1'].clip(lower=1) * 100
+    run['x2_vs'] = (run['k1'] - run['k1_2x']) / run['k1'].clip(lower=1) * 100
+    run['top5_vs'] = (run['k1'] - run['top5']) / run['k1'].clip(lower=1) * 100
+    run['top10_vs'] = (run['k1_2x'] - run['top10']) / run['k1_2x'].clip(lower=1) * 100
     g = run.groupby(['n', 'f'])
     t = pd.DataFrame({
         'runs': g.size(),
@@ -44,7 +44,7 @@ def main():
         'top10 gain %': g['top10_vs'].mean(),
         'top10 W/T/L (vs 20s)': g.apply(
             lambda d: f'{(d.top10 < d.k1_2x).sum()}/{(d.top10 == d.k1_2x).sum()}/{(d.top10 > d.k1_2x).sum()}'),
-        'best CP = RCBS rank 0': g.apply(lambda d: f'{(d.best_cp_rank == 0).sum()}/{len(d)}'),
+        'best CP = RCBS-best': g.apply(lambda d: f'{(d.best_cp_rank == 0).sum()}/{len(d)}'),
     })
     lines += ['### CP 단계', '', t.to_markdown(floatfmt='.2f'), '']
     status = run.groupby('n')['k1_status'].value_counts().unstack(fill_value=0)
@@ -57,20 +57,23 @@ def main():
     lines += [f'- 후보 10개 안 값의 차이(중앙값): RCBS {spread.rcbs_spread.median():.1f}%, '
               f'CP(2초) {spread.cp_spread.median():.1f}%', '']
 
-    # 평가 방식별 충실도
+    # 평가 방식별 충실도: 후보가 3개 이상인 실행만, 모든 평가를 같은 실행 집합에서 비교
+    evs = ['rcbs', 'relaxed', 'bws', 'mix']
+    groups = [d for _, d in cand.groupby(key) if len(d) >= 3]
+    rho_groups = [d for d in groups if all(d[c].nunique() > 1 for c in evs + ['cp_short'])]
     rows = []
-    for ev in ['rcbs', 'relaxed', 'bws', 'mix']:
-        rho, regret, hit = [], [], []
-        for _, d in cand.groupby(key):
-            if d[ev].nunique() > 1 and d['cp_short'].nunique() > 1:
-                rho.append(d[ev].rank().corr(d['cp_short'].rank()))
+    for ev in evs:
+        rho = [d[ev].rank().corr(d['cp_short'].rank()) for d in rho_groups]
+        regret, hit = [], []
+        for d in groups:
             chosen = d.loc[d[ev].idxmin(), 'cp_short']   # 동률이면 앞 순위(GA fitness 순)
             best = d['cp_short'].min()
             regret.append((chosen - best) / max(best, 1) * 100)
             hit.append(chosen == best)
-        rows.append([ev, np.nanmean(rho), np.mean(regret), np.mean(hit) * 100])
+        rows.append([ev, np.mean(rho) if rho else np.nan, np.mean(regret), np.mean(hit) * 100])
     fid = pd.DataFrame(rows, columns=['evaluation', 'Spearman rho (mean)', 'regret % (mean)', 'picks CP-best %'])
-    lines += ['### 평가 방식의 충실도 (같은 후보 10개 안에서)', '', fid.to_markdown(index=False, floatfmt='.2f'), '']
+    lines += [f'### 평가 방식의 충실도 (후보 3개 이상인 실행 {len(groups)}회; 순위 상관은 모든 값이 다른 {len(rho_groups)}회)',
+              '', fid.to_markdown(index=False, floatfmt='.2f'), '']
     by_size = []
     for (n, f), dd in cand.groupby(['n', 'f']):
         r = {'n': n, 'f': f}

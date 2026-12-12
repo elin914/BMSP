@@ -25,7 +25,7 @@ from run_v2 import git_commit
 
 HEADER = ['window', 'days', 'seed', 'jobs', 'bins', 'P1_time', 'rcbs_et', 'rcbs_violations',
           'k1_et', 'k1_status', 'k1_time', 'top5_et', 'top5_best_rank', 'top5_n_cands', 'top5_time',
-          'valid', 'commit', 'fitness']
+          'valid', 'commit', 'fitness', 'ga_fitness']
 
 
 def run_one(start, days, seed, cp_total=60, k=5):
@@ -34,8 +34,11 @@ def run_one(start, days, seed, cp_total=60, k=5):
     data = Data()
     data.job_list, data.machines = inst.job_list, inst.machines
     model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', seed)
+    # batch_list의 시각은 RCBS 일정 (기본 평가가 mix여도 묶음은 RCBS로 스케줄되어 있음)
+    rcbs_et = sum(abs(b.end_time - d) for b in batch_list for d in b.due_date_list)
     row = {'jobs': len(inst.job_list), 'bins': len(batch_list), 'P1_time': info['P1_time'],
-           'rcbs_et': info['P1_fitness'], 'rcbs_violations': len(validate_real(batch_list, inst))}
+           'rcbs_et': rcbs_et, 'ga_fitness': info['P1_fitness'],
+           'rcbs_violations': len(validate_real(batch_list, inst))}
     t0 = time.time()
     fit, status = solve_real_cp(batch_list, inst, cp_total)
     valid = fit is not None and not validate_real(batch_list, inst, fit)
@@ -58,18 +61,24 @@ def main():
     parser.add_argument('--months', nargs='*', type=int, default=list(range(2, 12)))
     parser.add_argument('--days', type=int, default=60)
     parser.add_argument('--seeds', type=int, default=3)
-    parser.add_argument('--out', default='results/v2/case.csv')
+    parser.add_argument('--out', default=None, help='기본: results/v2/case.csv (rcbs), results/v3/case.csv (그 외)')
     parser.add_argument('--fitness', default=None, help='1단계 기본 평가 (rcbs / mix)')
     args = parser.parse_args()
     if args.fitness:
         pilots.set_default_fitness(args.fitness)
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    fitness = pilots.V2_CFG['grouping_fitness']
+    args.out = args.out or ('results/v2/case.csv' if fitness == 'rcbs' else 'results/v3/case.csv')
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     if not os.path.exists(args.out):
         with open(args.out, 'w', newline='', encoding='utf-8-sig') as f:
             csv.writer(f).writerow(HEADER)
     with open(args.out, encoding='utf-8-sig') as f:
-        done = {(r['window'], r['seed']) for r in csv.DictReader(f) if r.get('top5_et')}
+        if next(csv.reader(f)) != HEADER:
+            raise SystemExit(f'{args.out}의 열이 현재 형식과 다릅니다(예전 파일). --out으로 새 파일을 지정하세요.')
+    with open(args.out, encoding='utf-8-sig') as f:
+        done = {(r['window'], r['seed']) for r in csv.DictReader(f)
+                if r.get('top5_et') and r.get('fitness', 'rcbs') == fitness}
     commit = git_commit()
     for month in args.months:
         for s in range(args.seeds):

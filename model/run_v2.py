@@ -41,9 +41,12 @@ def _cp_on(cfg, model_c, batch_list, data, limit=CP_LIMIT):
     return {'bins': len(batch_list), 'et': fit, 'p2_time': elapsed, 'cp_status': status, 'valid': ok}
 
 
-def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None, cp_total=None):
+def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None, cp_total=None, time_total=None,
+            per_cand=2.0):
     """budget: 평가 횟수 예산(조기 종료 끔). None이면 조기 종료 30세대 (v2 기본). extra: 추가 cfg 덮어쓰기
-    grouping_fitness: None이면 기본 평가(pilots.V2_CFG, --fitness로 바꿈)"""
+    grouping_fitness: None이면 기본 평가(pilots.V2_CFG, --fitness로 바꿈)
+    time_total: 전체 시간(초)을 맞추는 변형. CP 총시간 = time_total - GA 시간 - 후보 추출 시간,
+                후보 수 = min(k, CP 총시간 / per_cand) (최소 1개)"""
     def run(n, f, p, seed, shuffle):
         fitness = grouping_fitness or pilots.V2_CFG['grouping_fitness']
         overrides = {'grouping_fitness': fitness, **(extra or {})}
@@ -62,9 +65,13 @@ def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None, cp_t
             t0 = time.time()
             cands = top_k_groupings(cfg, model_s, data, k)
             elapsed = time.time() - t0  # 후보 추출 시간도 2단계 시간에 포함
+            total = cp_total or CP_LIMIT
+            if time_total is not None:
+                total = max(per_cand, time_total - info['P1_time'] - elapsed)
+                cands = cands[:max(1, min(len(cands), int(total // per_cand)))]
             results = []
             for bl, _, _ in cands:
-                r = _cp_on(cfg, model_c, bl, data, (cp_total or CP_LIMIT) / len(cands))
+                r = _cp_on(cfg, model_c, bl, data, total / len(cands))
                 elapsed += r['p2_time']
                 results.append(r)
             best = min(results, key=lambda r: r['et'])
@@ -123,7 +130,11 @@ def m_batc(with_cp, extended=False):
             return {**info, 'bins': len(bl), 'et': et, 'p2_time': 0, 'cp_status': str(params), 'valid': ok}
         cfg.grouping_sequencer = 'OBRKGA'   # 빌더 요구사항일 뿐, GA는 돌리지 않음
         model_s, model_c = test_model_builder(cfg)
-        return {**info, **_cp_on(cfg, model_c, bl, data)}
+        res = _cp_on(cfg, model_c, bl, data)
+        # CP의 초기해는 같은 묶음의 RCBS 일정이므로, 디스패칭 일정이 더 좋으면 그것을 보고한다(같은 묶음, 둘 다 검증됨)
+        if ok and (not res['valid'] or et < res['et']):
+            res.update(et=et, valid=ok, cp_status=f"{res['cp_status']}/dispatch kept")
+        return {**info, **res}
     return run
 
 
@@ -168,7 +179,7 @@ METHODS = {
     'prop': (m_ga_cp('OBRKGA'), True),
     'prop_top5': (m_ga_cp('OBRKGA', k=5), True),
     'prop_top10': (m_ga_cp('OBRKGA', k=10), True),
-    'prop_top50_100s': (m_ga_cp('OBRKGA', k=50, cp_total=100), True),   # CP-SAT 120초와 비슷한 시간: 상위 50개 × 2초
+    'prop_t120': (m_ga_cp('OBRKGA', k=50, time_total=120), True),   # CP-SAT 120초와 같은 전체 시간: 남는 시간을 상위 묶음에 2초씩
     'rkga': (m_ga_cp('RKGA'), True),
     'brkga': (m_ga_cp('BRKGA'), True),
     'rkga_b30k': (m_ga_cp('RKGA', budget=30000), True),
@@ -225,11 +236,28 @@ def git_commit():
         return ''
 
 
-def done_keys(path):
+def done_keys(path, fitness='rcbs'):
+    """이미 끝난 (n, f, problem, method, seed). fitness 열이 있으면 같은 기본 평가로 돌린 행만 센다."""
     if not os.path.exists(path):
         return set()
     with open(path, encoding='utf-8-sig') as f:
-        return {(r['n'], r['f'], r['problem'], r['method'], r['seed']) for r in csv.DictReader(f) if r.get('et')}
+        return {(r['n'], r['f'], r['problem'], r['method'], r['seed']) for r in csv.DictReader(f)
+                if r.get('et') and r.get('fitness', 'rcbs') == fitness}
+
+
+def open_output(path, header, fitness):
+    """출력 CSV를 준비하고 실제로 쓸 열 목록을 돌려준다. 새 파일에는 fitness 열을 넣는다.
+    fitness 열이 없는 예전 파일(기본 평가 = rcbs)에 다른 기본 평가의 결과를 덧붙이지 않는다."""
+    if not os.path.exists(path):
+        cols = header + ['fitness']
+        with open(path, 'w', newline='', encoding='utf-8-sig') as f:
+            csv.writer(f).writerow(cols)
+        return cols
+    with open(path, encoding='utf-8-sig') as f:
+        cols = next(csv.reader(f))
+    if 'fitness' not in cols and fitness != 'rcbs':
+        raise SystemExit(f'{path}에는 fitness 열이 없습니다(기본 평가 rcbs로 만든 파일). --out으로 다른 파일을 지정하세요.')
+    return cols
 
 
 def main():
@@ -255,19 +283,18 @@ def main():
     methods = args.methods or EXPERIMENTS[args.name]
     sizes = [tuple(map(int, s.split('x'))) for s in args.sizes] if args.sizes else ALL_SIZES
     shuffle = not args.no_shuffle
-    out = args.out or f'results/v2/{args.name}.csv'
+    fitness = pilots.V2_CFG['grouping_fitness']
+    out = args.out or (f'results/v2/{args.name}.csv' if fitness == 'rcbs' else f'results/v3/{args.name}.csv')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     meta = {'commit': git_commit(), 'started': datetime.now().isoformat(timespec='seconds'), 'methods': methods,
             'sizes': sizes, 'problems': args.problems, 'seeds': args.seeds, 'shuffle': shuffle, 'cp_limit': CP_LIMIT,
             'fitness': pilots.V2_CFG['grouping_fitness']}
-    with open(os.path.splitext(out)[0] + '.meta.jsonl', 'a', encoding='utf-8') as f:
-        f.write(json.dumps(meta, ensure_ascii=False) + '\n')
     header = ['n', 'f', 'problem', 'method', 'seed', 'bins', 'et', 'P1_time', 'p2_time', 'total_time', 'P1_bins',
               'P1_fitness', 'n_eval', 'n_gen', 'cp_status', 'n_cands', 'valid', 'commit']
-    if not os.path.exists(out):
-        with open(out, 'w', newline='', encoding='utf-8-sig') as f:
-            csv.writer(f).writerow(header)
-    done = done_keys(out)
+    header = open_output(out, header, fitness)   # 형식이 맞지 않으면 여기서 멈춤 (meta를 쓰기 전)
+    with open(os.path.splitext(out)[0] + '.meta.jsonl', 'a', encoding='utf-8') as f:
+        f.write(json.dumps(meta, ensure_ascii=False) + '\n')
+    done = done_keys(out, fitness)
     for n, f in sizes:
         for p in args.problems:
             for method in methods:
@@ -281,7 +308,7 @@ def main():
                         res = fn(n, f, p, seed, shuffle)
                         res['total_time'] = round(res.get('P1_time', 0) + res.get('p2_time', 0), 2)
                         row = {'n': n, 'f': f, 'problem': p, 'method': method, 'seed': seed, **res,
-                               'commit': meta['commit']}
+                               'commit': meta['commit'], 'fitness': fitness}
                         with open(out, 'a', newline='', encoding='utf-8-sig') as fh:
                             csv.writer(fh).writerow([row.get(h, '') for h in header])
                         print(f'[{method}] n={n} f={f} p={p} seed={seed} | bins {res["bins"]} et {res["et"]} '

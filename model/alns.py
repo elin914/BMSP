@@ -11,7 +11,8 @@
   삽입 비용 = 배치 단위 relaxed 비용 증가(배치 완료 = max(중앙값 납기, 가장 늦은 release + p)) + 새 배치면 BIN_WEIGHT
   배치 가능 여부 = 배치의 job을 면적 내림차순으로 EMS best-fit(회전 허용)했을 때 모두 들어가는가
 수용: 담금질(처음에 5% 나쁜 해를 0.5 확률로 받도록 온도 설정, 기하 냉각), 가중치: 점수 33/9/13, 반응 0.1, 구간 100회
-종료: 평가 횟수 예산(GA와 같은 EQ_BUDGET) 또는 시간 제한
+종료: 평가 횟수 예산(GA와 같은 EQ_BUDGET; 이미 평가한 묶음은 세지 않음), 반복 상한, 또는 시간 제한
+삽입 잡음: 비용에 ±NOISE×(납기 범위) 균등 잡음을 더하는 변형을 적응형으로 고름 (Ropke & Pisinger 2006)
 """
 import math
 import random
@@ -23,6 +24,8 @@ from models.groupers import EMS, BFFPacker, AdjustedBFFPacker, BIN_WEIGHT, surro
 SIGMA = (33, 9, 13)
 REACTION = 0.1
 SEGMENT = 100
+NOISE = 0.1             # 삽입 비용 잡음 폭 = NOISE × (최대 납기 - 최소 납기)
+MAX_ITER_FACTOR = 3     # 반복 상한 = 예산 × 3 (작은 인스턴스에서 새 묶음을 더 못 찾을 때 멈춤)
 
 
 class Packer:
@@ -87,10 +90,19 @@ class ALNS:
         self.destroy = [self.d_random, self.d_worst, self.d_related, self.d_batch]
         self.repair = [self.r_greedy, self.r_regret, self.r_edd]
         self.mode = getattr(cfg, 'grouping_fitness', 'rcbs')
+        self.values = {}          # 묶음 -> 평가값 (같은 묶음을 다시 만들면 예산을 쓰지 않음)
+        dues = [j.due_date for j in data.job_list]
+        self.noise_amp = NOISE * (max(dues) - min(dues) + 1)
+        self.noise = False        # 삽입 비용 잡음 (Ropke & Pisinger 2006), 켜고 끄기를 적응형으로 고름
 
     # ----- 평가 -----
-    def evaluate(self, groups):
-        self.n_eval += 1
+    def evaluate(self, groups, count=True):
+        """(평가값, job별 |C-d|). 이미 평가한 묶음이면 예산을 쓰지 않고 값만 돌려준다(dev는 None)."""
+        key = self.key(groups)
+        if count and key in self.values:
+            return self.values[key], None
+        if count:
+            self.n_eval += 1
         bl = self.packer.build(groups)
         order = self.cfg.heuristic_scheduling_sequencer[0].get_sequence_list(self.cfg, bl, self.machines)
         rcbs = self.cfg.local_scheduler.get_schedule(self.cfg, bl, order, self.machines)[1]
@@ -102,7 +114,9 @@ class ALNS:
         else:
             value = rcbs
         dev = {pj.job.idx: abs(b.end_time - pj.job.due_date) for b in bl for pj in b.placed_job_list}
-        return len(bl) * BIN_WEIGHT + value, dev
+        total = len(bl) * BIN_WEIGHT + value
+        self.values[key] = total
+        return total, dev
 
     # ----- 초기해: EDD 순서로 HBFF -----
     def initial(self):
@@ -119,7 +133,10 @@ class ALNS:
                 continue
             if self.packer.layout(g + [job]) is None:
                 continue
-            costs.append((batch_relaxed(g + [job]) - batch_relaxed(g), i))
+            cost = batch_relaxed(g + [job]) - batch_relaxed(g)
+            if self.noise:
+                cost += self.rng.uniform(-self.noise_amp, self.noise_amp)
+            costs.append((cost, i))
         costs.sort()
         new_cost = BIN_WEIGHT + batch_relaxed([job])
         return costs, new_cost
@@ -208,40 +225,47 @@ class ALNS:
         cur_val, cur_dev = self.evaluate(cur)
         best, best_val = [list(g) for g in cur], cur_val
         t0 = max(1.0, 0.05 * (cur_val % BIN_WEIGHT) / math.log(2))   # 5% 나쁜 해를 0.5 확률로
-        iters = max(1, self.budget - 1)
-        cooling = (0.01 / t0) ** (1.0 / iters) if t0 > 0.01 else 1.0
         temp = t0
-        wd, wr = [1.0] * len(self.destroy), [1.0] * len(self.repair)
-        sd, sr = [0.0] * len(self.destroy), [0.0] * len(self.repair)
-        nd, nr = [0] * len(self.destroy), [0] * len(self.repair)
+        wd, wr, wn = [1.0] * len(self.destroy), [1.0] * len(self.repair), [1.0, 1.0]
+        sd, sr, sn = [0.0] * len(self.destroy), [0.0] * len(self.repair), [0.0, 0.0]
+        nd, nr, nn = [0] * len(self.destroy), [0] * len(self.repair), [0, 0]
         it = 0
         seen = {self.key(cur)}
-        while self.n_eval < self.budget:
+        while self.n_eval < self.budget and it < MAX_ITER_FACTOR * self.budget:
             if self.time_limit and time.time() - start > self.time_limit:
                 break
             it += 1
             di = self.rng.choices(range(len(self.destroy)), weights=wd)[0]
             ri = self.rng.choices(range(len(self.repair)), weights=wr)[0]
+            ni = self.rng.choices((0, 1), weights=wn)[0]
+            self.noise = bool(ni)
             cand = [list(g) for g in cur]
             removed = self.destroy[di](cand, cur_dev)
             self.repair[ri](cand, removed)
+            self.noise = False
             val, dev = self.evaluate(cand)
             score = 0
             key = self.key(cand)
             if val < best_val:
                 best, best_val, score = [list(g) for g in cand], val, SIGMA[0]
-            if val < cur_val or (val > cur_val and self.rng.random() < math.exp(-(val - cur_val) / max(temp, 1e-9))):
+            # 같은 값이면 받아들이고(평지 이동), 나쁘면 담금질 확률로 받아들인다
+            if val <= cur_val or self.rng.random() < math.exp(-(val - cur_val) / max(temp, 1e-9)):
                 if key not in seen:
                     score = max(score, SIGMA[1] if val < cur_val else SIGMA[2])
+                if dev is None:   # 이미 평가한 묶음: job별 편차만 다시 계산 (예산 미사용)
+                    dev = self.evaluate(cand, count=False)[1]
                 cur, cur_val, cur_dev = cand, val, dev
             seen.add(key)
             sd[di] += score
             sr[ri] += score
+            sn[ni] += score
             nd[di] += 1
             nr[ri] += 1
-            temp *= cooling
+            nn[ni] += 1
+            # 온도: 쓴 예산 비율에 따라 t0 -> 0.01 로 기하 냉각
+            temp = t0 * (0.01 / t0) ** (self.n_eval / self.budget) if t0 > 0.01 else t0
             if it % SEGMENT == 0:
-                for w, s, c in ((wd, sd, nd), (wr, sr, nr)):
+                for w, s, c in ((wd, sd, nd), (wr, sr, nr), (wn, sn, nn)):
                     for i in range(len(w)):
                         if c[i]:
                             w[i] = (1 - REACTION) * w[i] + REACTION * s[i] / c[i]

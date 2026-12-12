@@ -61,15 +61,21 @@ def bws_value(cfg, batch_list, machines):
     return ShiftBackWardScheduler().get_schedule(cfg, bl, order, machines)[1]
 
 
-def done_keys(path):
+def done_keys(path, fitness='rcbs'):
+    """끝난 (n, f, problem, seed). fitness 열이 있으면 같은 기본 평가로 돌린 행만 센다."""
     if not os.path.exists(path):
         return set()
     with open(path, encoding='utf-8-sig') as f:
-        return {(r['n'], r['f'], r['problem'], r['seed']) for r in csv.DictReader(f) if r.get('k1')}
+        return {(r['n'], r['f'], r['problem'], r['seed']) for r in csv.DictReader(f)
+                if r.get('k1') and r.get('fitness', 'rcbs') == fitness}
 
 
 def append(path, header, row):
+    """새 파일이면 header로 만들고, 있으면 그 파일의 열 순서를 따른다."""
     new = not os.path.exists(path)
+    if not new:
+        with open(path, encoding='utf-8-sig') as f:
+            header = next(csv.reader(f))
     with open(path, 'a', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f)
         if new:
@@ -80,8 +86,9 @@ def append(path, header, row):
 RUN_HEADER = ['n', 'f', 'problem', 'seed', 'P1_time', 'P1_bins', 'P1_fitness', 'n_eval', 'n_gen', 'n_cands',
               'cand_time', 'rcbs_best', 'relaxed_best', 'bws_best', 'k1', 'k1_status', 'k1_old', 'k1_old_status',
               'k1_2x', 'k1_2x_status', 'top5', 'top10', 'best_cp_rank', 'rho_rcbs', 'rho_relaxed', 'rho_bws',
-              'rho_mix', 'valid', 'commit']
-CAND_HEADER = ['n', 'f', 'problem', 'seed', 'rank', 'bins', 'rcbs', 'relaxed', 'bws', 'cp_short', 'status', 'valid']
+              'rho_mix', 'valid', 'commit', 'fitness']
+CAND_HEADER = ['n', 'f', 'problem', 'seed', 'rank', 'bins', 'rcbs', 'relaxed', 'bws', 'cp_short', 'status', 'valid',
+               'fitness']
 
 
 def main():
@@ -92,14 +99,21 @@ def main():
     parser.add_argument('--k', type=int, default=10)
     parser.add_argument('--short', type=float, default=2)
     parser.add_argument('--long', type=float, default=10)
-    parser.add_argument('--out', default='results/v2/exp2_cp')
+    parser.add_argument('--out', default=None, help='기본: results/v2/exp2_cp (rcbs), results/v3/exp2_cp (그 외)')
     parser.add_argument('--fitness', default=None, help='1단계 기본 평가 (rcbs / mix)')
     args = parser.parse_args()
     if args.fitness:
         pilots.set_default_fitness(args.fitness)
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     sizes = [tuple(map(int, s.split('x'))) for s in args.sizes] if args.sizes else ALL_SIZES
+    fitness = pilots.V2_CFG['grouping_fitness']
+    args.out = args.out or ('results/v2/exp2_cp' if fitness == 'rcbs' else 'results/v3/exp2_cp')
     run_path, cand_path = args.out + '.csv', args.out + '_candidates.csv'
+    for path in (run_path, cand_path):
+        if os.path.exists(path) and fitness != 'rcbs':
+            with open(path, encoding='utf-8-sig') as f:
+                if 'fitness' not in next(csv.reader(f)):
+                    raise SystemExit(f'{path}에는 fitness 열이 없습니다. --out으로 다른 경로를 지정하세요.')
     os.makedirs(os.path.dirname(run_path), exist_ok=True)
     commit = git_commit()
     with open(args.out + '.meta.jsonl', 'a', encoding='utf-8') as f:
@@ -107,7 +121,7 @@ def main():
                             'sizes': sizes, 'problems': args.problems, 'seeds': args.seeds, 'k': args.k,
                             'short': args.short, 'long': args.long, 'shuffle': True,
                             'fitness': pilots.V2_CFG['grouping_fitness']}) + '\n')
-    done = done_keys(run_path)
+    done = done_keys(run_path, fitness)
     for n, f in sizes:
         for p in args.problems:
             for s in range(args.seeds):
@@ -131,11 +145,11 @@ def main():
                         valid &= ok
                         rows.append({'n': n, 'f': f, 'problem': p, 'seed': seed, 'rank': rank, 'bins': len(bl),
                                      'rcbs': rf, 'relaxed': relaxed, 'bws': bws, 'cp_short': fit, 'status': st,
-                                     'valid': ok})
+                                     'valid': ok, 'fitness': fitness})
                     best_bl = cands[0][0]
                     row = {'n': n, 'f': f, 'problem': p, 'seed': seed, **info, 'n_cands': len(cands),
                            'cand_time': cand_time, 'rcbs_best': rows[0]['rcbs'], 'relaxed_best': rows[0]['relaxed'],
-                           'bws_best': rows[0]['bws'], 'commit': commit}
+                           'bws_best': rows[0]['bws'], 'commit': commit, 'fitness': fitness}
                     for name, lim, warm, hor in [('k1', args.long, True, 'wide'),
                                                  ('k1_old', args.long, False, 'heuristic'),
                                                  ('k1_2x', 2 * args.long, True, 'wide')]:
