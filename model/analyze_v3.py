@@ -93,7 +93,7 @@ def main():
         read('results/v2/exp3.csv', ['edd_cp', 'sst_cp', 'la_cp']),
         read('results/v2/ext_batc.csv'),
         read('results/v2/ext.csv', ['cpsat120']), read('results/v3/timematch.csv')])
-    order = ['prop_top5', 'prop_t120', 'prop', 'gaga', 'sima_cp', 'tabu_cp', 'sima_eq', 'tabu_eq', 'alns_cp', 'cpsat120',
+    order = ['prop_top5', 'prop_t120', 'alns_t120', 'prop', 'gaga', 'sima_cp', 'tabu_cp', 'sima_eq', 'tabu_eq', 'alns_cp', 'cpsat120',
              'batc_cp', 'batc_x', 'batc', 'la_cp', 'edd_cp', 'sst_cp']
     if e3 is not None:
         d = add_metrics(e3)
@@ -132,12 +132,15 @@ def main():
         d = add_metrics(tm)
         per = d.groupby(['n', 'f', 'problem', 'method'])['score'].mean().unstack('method')
         rows = []
-        for n in sorted(per.index.get_level_values('n').unique()):
-            q = per.loc[n][['prop_t120', 'cpsat120']].dropna()
-            rows.append([n, len(q), (q.prop_t120 < q.cpsat120).sum(), (q.prop_t120 == q.cpsat120).sum(),
-                         (q.prop_t120 > q.cpsat120).sum()])
-        out += ['## 시간 맞춤 (전체 120초): prop_t120 vs CP-SAT', '', by_n(d, ['prop_t120', 'cpsat120', 'prop_top5']), '',
-                pd.DataFrame(rows, columns=['n', 'instances', 'prop_t120 better', 'same', 'worse']).to_markdown(index=False), '']
+        for other in [m for m in ('cpsat120', 'alns_t120') if m in per]:
+            for n in sorted(per.index.get_level_values('n').unique()):
+                q = per.loc[n][['prop_t120', other]].dropna()
+                rows.append([other, n, len(q), (q.prop_t120 < q[other]).sum(), (q.prop_t120 == q[other]).sum(),
+                             (q.prop_t120 > q[other]).sum()])
+        out += ['## 시간 맞춤 (전체 120초): prop_t120 vs CP-SAT, ALNS', '',
+                by_n(d, ['prop_t120', 'alns_t120', 'cpsat120', 'prop_top5']), '',
+                pd.DataFrame(rows, columns=['vs', 'n', 'instances', 'prop_t120 better', 'same', 'worse'])
+                .to_markdown(index=False), '']
 
     # 5. 부록
     sp = read('results/v3/supp.csv')
