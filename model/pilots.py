@@ -52,6 +52,8 @@ def set_default_fitness(mode):
 class RowWriter:
     def __init__(self, name):
         os.makedirs(OUT_DIR, exist_ok=True)
+        if V2_CFG.get('grouping_fitness', 'rcbs') != 'rcbs':   # 기본 평가를 바꿨으면 파일 이름에 표시
+            name = f"{name}_{V2_CFG['grouping_fitness']}"
         stamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         self.path = os.path.join(OUT_DIR, f'{name}_{stamp}.csv')
         self.log_path = os.path.splitext(self.path)[0] + '.log'
