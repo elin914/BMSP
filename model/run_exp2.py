@@ -24,6 +24,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import pilots
 from pilots import SEED, make_cfg, make_instance, run_phase1, rcbs_value, cp_solve, spearman
 from run_v2 import ALL_SIZES, git_commit
 from models.groupers import surrogate_fitness
@@ -92,7 +93,10 @@ def main():
     parser.add_argument('--short', type=float, default=2)
     parser.add_argument('--long', type=float, default=10)
     parser.add_argument('--out', default='results/v2/exp2_cp')
+    parser.add_argument('--fitness', default=None, help='1단계 기본 평가 (rcbs / mix)')
     args = parser.parse_args()
+    if args.fitness:
+        pilots.set_default_fitness(args.fitness)
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     sizes = [tuple(map(int, s.split('x'))) for s in args.sizes] if args.sizes else ALL_SIZES
     run_path, cand_path = args.out + '.csv', args.out + '_candidates.csv'
@@ -101,7 +105,8 @@ def main():
     with open(args.out + '.meta.jsonl', 'a', encoding='utf-8') as f:
         f.write(json.dumps({'commit': commit, 'started': datetime.now().isoformat(timespec='seconds'),
                             'sizes': sizes, 'problems': args.problems, 'seeds': args.seeds, 'k': args.k,
-                            'short': args.short, 'long': args.long, 'shuffle': True}) + '\n')
+                            'short': args.short, 'long': args.long, 'shuffle': True,
+                            'fitness': pilots.V2_CFG['grouping_fitness']}) + '\n')
     done = done_keys(run_path)
     for n, f in sizes:
         for p in args.problems:

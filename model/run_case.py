@@ -18,13 +18,14 @@ from datetime import date, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from data import Data
+import pilots
 from pilots import SEED, make_cfg, run_phase1, top_k_groupings
 from real_v2 import load_instance, solve_real_cp, validate_real
 from run_v2 import git_commit
 
 HEADER = ['window', 'days', 'seed', 'jobs', 'bins', 'P1_time', 'rcbs_et', 'rcbs_violations',
           'k1_et', 'k1_status', 'k1_time', 'top5_et', 'top5_best_rank', 'top5_n_cands', 'top5_time',
-          'valid', 'commit']
+          'valid', 'commit', 'fitness']
 
 
 def run_one(start, days, seed, cp_total=60, k=5):
@@ -58,7 +59,10 @@ def main():
     parser.add_argument('--days', type=int, default=60)
     parser.add_argument('--seeds', type=int, default=3)
     parser.add_argument('--out', default='results/v2/case.csv')
+    parser.add_argument('--fitness', default=None, help='1단계 기본 평가 (rcbs / mix)')
     args = parser.parse_args()
+    if args.fitness:
+        pilots.set_default_fitness(args.fitness)
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     if not os.path.exists(args.out):
@@ -75,7 +79,8 @@ def main():
                 continue
             try:
                 row = run_one(date(2013, month, 1), args.days, seed)
-                row.update(window=window, days=args.days, seed=seed, commit=commit)
+                row.update(window=window, days=args.days, seed=seed, commit=commit,
+                           fitness=pilots.V2_CFG['grouping_fitness'])
                 with open(args.out, 'a', newline='', encoding='utf-8-sig') as f:
                     csv.writer(f).writerow([row.get(h, '') for h in HEADER])
                 print(f'[case] {window} seed={seed} | jobs {row["jobs"]} bins {row["bins"]} '

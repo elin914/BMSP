@@ -38,7 +38,15 @@ V2_CFG = {
     'scheduling_sequencer': 'LDD', 'verbose': False, 'cp_log': False,
     'use_starting_point': True, 'cp_horizon': 'wide', 'cp_objective': 'end_eval',
     'GAgrouper_parameter': {'early_stop_count': 30},
+    'grouping_fitness': 'rcbs',   # 1단계 기본 평가 (run_* 스크립트의 --fitness로 바꿈: rcbs / mix)
 }
+
+
+def set_default_fitness(mode):
+    """모든 실험의 1단계 기본 평가를 바꾼다 (명시적으로 평가를 지정한 방법(sur_*)은 그대로)."""
+    if mode not in ('rcbs', 'mix', 'relaxed'):
+        raise ValueError(mode)
+    V2_CFG['grouping_fitness'] = mode
 
 
 class RowWriter:
@@ -390,7 +398,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('name', choices=list(PILOTS) + ['all'])
     parser.add_argument('--quick', action='store_true')
+    parser.add_argument('--fitness', default=None, help='1단계 기본 평가 (rcbs / mix)')
     args = parser.parse_args()
+    if args.fitness:
+        set_default_fitness(args.fitness)
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     names = list(PILOTS) if args.name == 'all' else [args.name]
     for name in names:

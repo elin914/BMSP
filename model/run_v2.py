@@ -27,6 +27,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import pilots
 from pilots import SEED, make_cfg, make_instance, run_phase1, top_k_groupings, cp_solve, rcbs_value
 from validate import validate_solution
 from models import test_model_builder
@@ -40,16 +41,18 @@ def _cp_on(cfg, model_c, batch_list, data, limit=CP_LIMIT):
     return {'bins': len(batch_list), 'et': fit, 'p2_time': elapsed, 'cp_status': status, 'valid': ok}
 
 
-def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1, budget=None, extra=None):
-    """budget: 평가 횟수 예산(조기 종료 끔). None이면 조기 종료 30세대 (v2 기본). extra: 추가 cfg 덮어쓰기"""
+def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None):
+    """budget: 평가 횟수 예산(조기 종료 끔). None이면 조기 종료 30세대 (v2 기본). extra: 추가 cfg 덮어쓰기
+    grouping_fitness: None이면 기본 평가(pilots.V2_CFG, --fitness로 바꿈)"""
     def run(n, f, p, seed, shuffle):
-        overrides = {'grouping_fitness': grouping_fitness, **(extra or {})}
+        fitness = grouping_fitness or pilots.V2_CFG['grouping_fitness']
+        overrides = {'grouping_fitness': fitness, **(extra or {})}
         if budget is not None:
             overrides['GAgrouper_parameter'] = {'early_stop_count': 10 ** 9, 'max_evaluations': budget}
         cfg = make_cfg(overrides)
         data = make_instance(cfg, n, f, p, shuffle)
         model_s, model_c, batch_list, info = run_phase1(cfg, data, algorithm, seed)
-        if k == 1 and grouping_fitness == 'rcbs':
+        if k == 1 and fitness == 'rcbs':
             res = _cp_on(cfg, model_c, batch_list, data)
         elif k == 1:
             best_seq = min(model_s.grouping_sequencer.fitness_cache.items(), key=lambda kv: kv[1])[0]
@@ -217,7 +220,10 @@ def main():
     parser.add_argument('--seeds', type=int, default=STOCHASTIC_SEEDS)
     parser.add_argument('--no-shuffle', action='store_true', help='job 번호를 섞지 않음 (예전 인스턴스와 같게)')
     parser.add_argument('--out', default=None)
+    parser.add_argument('--fitness', default=None, help='1단계 기본 평가 (rcbs / mix). sur_* 방법은 영향 없음')
     args = parser.parse_args()
+    if args.fitness:
+        pilots.set_default_fitness(args.fitness)
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if args.list or not args.name:
         for name, methods in EXPERIMENTS.items():
@@ -230,7 +236,8 @@ def main():
     out = args.out or f'results/v2/{args.name}.csv'
     os.makedirs(os.path.dirname(out), exist_ok=True)
     meta = {'commit': git_commit(), 'started': datetime.now().isoformat(timespec='seconds'), 'methods': methods,
-            'sizes': sizes, 'problems': args.problems, 'seeds': args.seeds, 'shuffle': shuffle, 'cp_limit': CP_LIMIT}
+            'sizes': sizes, 'problems': args.problems, 'seeds': args.seeds, 'shuffle': shuffle, 'cp_limit': CP_LIMIT,
+            'fitness': pilots.V2_CFG['grouping_fitness']}
     with open(os.path.splitext(out)[0] + '.meta.jsonl', 'a', encoding='utf-8') as f:
         f.write(json.dumps(meta, ensure_ascii=False) + '\n')
     header = ['n', 'f', 'problem', 'method', 'seed', 'bins', 'et', 'P1_time', 'p2_time', 'total_time', 'P1_bins',
