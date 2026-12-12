@@ -1,0 +1,90 @@
+"""사례연구 본 실험 (실데이터 기반 인스턴스, real_v2.py). 끝난 (창, seed)는 건너뛰므로 이어서 실행 가능.
+
+    python model/run_case.py --seeds 3 --out results/v2/case.csv
+
+한 GA 실행(seed)마다 두 가지 2단계를 같은 CP 총시간으로 비교한다.
+- k1   : GA 최고 묶음 1개를 확장 CP로 (60초)
+- top5 : 배치 수 최소인 서로 다른 묶음 상위 5개를 각각 확장 CP로 (12초씩) -> 최선
+1단계(GA, HBFF+RCBS)는 실제 제약을 모른다. 모든 해는 validate_real로 검사한다.
+"""
+import argparse
+import csv
+import os
+import sys
+import time
+import traceback
+from datetime import date, datetime
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from data import Data
+from pilots import SEED, make_cfg, run_phase1, top_k_groupings
+from real_v2 import load_instance, solve_real_cp, validate_real
+from run_v2 import git_commit
+
+HEADER = ['window', 'days', 'seed', 'jobs', 'bins', 'P1_time', 'rcbs_et', 'rcbs_violations',
+          'k1_et', 'k1_status', 'k1_time', 'top5_et', 'top5_best_rank', 'top5_n_cands', 'top5_time',
+          'valid', 'commit']
+
+
+def run_one(start, days, seed, cp_total=60, k=5):
+    inst = load_instance(start, days)
+    cfg = make_cfg()
+    data = Data()
+    data.job_list, data.machines = inst.job_list, inst.machines
+    model_s, model_c, batch_list, info = run_phase1(cfg, data, 'OBRKGA', seed)
+    row = {'jobs': len(inst.job_list), 'bins': len(batch_list), 'P1_time': info['P1_time'],
+           'rcbs_et': info['P1_fitness'], 'rcbs_violations': len(validate_real(batch_list, inst))}
+    t0 = time.time()
+    fit, status = solve_real_cp(batch_list, inst, cp_total)
+    valid = fit is not None and not validate_real(batch_list, inst, fit)
+    row.update(k1_et=fit, k1_status=status, k1_time=round(time.time() - t0, 1))
+    t0 = time.time()
+    cands = top_k_groupings(cfg, model_s, data, k)
+    vals = []
+    for bl, _, _ in cands:
+        v, _ = solve_real_cp(bl, inst, cp_total / len(cands))
+        ok = v is not None and not validate_real(bl, inst, v)
+        valid &= ok
+        vals.append(v if v is not None else float('inf'))
+    row.update(top5_et=min(vals), top5_best_rank=vals.index(min(vals)), top5_n_cands=len(cands),
+               top5_time=round(time.time() - t0, 1), valid=valid)
+    return row
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--months', nargs='*', type=int, default=list(range(2, 12)))
+    parser.add_argument('--days', type=int, default=60)
+    parser.add_argument('--seeds', type=int, default=3)
+    parser.add_argument('--out', default='results/v2/case.csv')
+    args = parser.parse_args()
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    if not os.path.exists(args.out):
+        with open(args.out, 'w', newline='', encoding='utf-8-sig') as f:
+            csv.writer(f).writerow(HEADER)
+    with open(args.out, encoding='utf-8-sig') as f:
+        done = {(r['window'], r['seed']) for r in csv.DictReader(f) if r.get('top5_et')}
+    commit = git_commit()
+    for month in args.months:
+        for s in range(args.seeds):
+            seed = SEED + s
+            window = f'2013-{month:02d}-01'
+            if (window, str(seed)) in done:
+                continue
+            try:
+                row = run_one(date(2013, month, 1), args.days, seed)
+                row.update(window=window, days=args.days, seed=seed, commit=commit)
+                with open(args.out, 'a', newline='', encoding='utf-8-sig') as f:
+                    csv.writer(f).writerow([row.get(h, '') for h in HEADER])
+                print(f'[case] {window} seed={seed} | jobs {row["jobs"]} bins {row["bins"]} '
+                      f'k1 {row["k1_et"]} top5 {row["top5_et"]} valid={row["valid"]}', flush=True)
+            except Exception:
+                with open(os.path.splitext(args.out)[0] + '.log', 'a', encoding='utf-8') as f:
+                    f.write(f'[{datetime.now():%H:%M:%S}] {window} {seed}\n{traceback.format_exc()}\n')
+                print(f'   !!! [Error] {window} seed={seed}', flush=True)
+
+
+if __name__ == '__main__':
+    main()
