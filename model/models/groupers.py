@@ -210,13 +210,22 @@ class BFFPacker(BaseGrouper):
         batch.update_by_placed_job_list()
 
 
+def release_aware_distance(batch, job):
+    """HBFF-R: 납기 차이(배치 중앙값 기준, RCBS와 같은 기준) + job을 넣으면 배치의 가장 이른 시작이 늦어지는 양"""
+    if not batch.due_date_list:
+        return float('inf')
+    return abs(batch.med_due_date - job.due_date) + max(0, job.release_date - batch.max_release_date)
+
+
 class AdjustedBFFPacker(BFFPacker):
-    @staticmethod
-    def find_best_fit_in_batch_list(job, batch_list):
+    """HBFF: 납기가 가까운 배치부터 보고, 들어가는 첫 배치에서 잔여가 가장 작은 EMS를 고른다."""
+    batch_distance = staticmethod(due_date_distance)
+
+    def find_best_fit_in_batch_list(self, job, batch_list):
         min_primary_metric = float('inf')
         min_secondary_metric = float('inf')
         best_fit_info = None
-        for i, batch in enumerate(sorted(batch_list, key=lambda item: due_date_distance(item, job))):
+        for i, batch in enumerate(sorted(batch_list, key=lambda item: self.batch_distance(item, job))):
             if batch.family is not None and batch.family != job.family:
                 continue
             for j, ems in enumerate(sorted(batch.ems_list, key=lambda item: item.width * item.height)):
@@ -238,6 +247,11 @@ class AdjustedBFFPacker(BFFPacker):
             if best_fit_info is not None:
                 return best_fit_info
         return best_fit_info
+
+
+class ReleaseAwareBFFPacker(AdjustedBFFPacker):
+    """HBFF-R (개선 후보): 배치 선택 거리에 release 지연을 더하고 납기 기준을 중앙값으로 통일"""
+    batch_distance = staticmethod(release_aware_distance)
 
 
 class GlobalBFFPacker(BFFPacker):

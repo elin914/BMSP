@@ -181,6 +181,55 @@ class BackWardScheduler(BaseScheduler):
         return schedule_list, fitness
 
 
+class ShiftBackWardScheduler(BackWardScheduler):
+    """RCBS-S (개선 후보): RCBS 일정을 만든 뒤 기계 순서는 그대로 두고 배치 시작 시각을 옮겨 E/T를 줄인다.
+    각 배치는 [max(release, 앞 배치 종료), 뒤 배치 시작 - p] 안에서, 다른 배치와 시작 시각이 겹치지 않는
+    시각 중 목표(중앙값 납기 - p)에 가장 가까운 양쪽 후보를 비교해 비용이 줄면 옮긴다. 개선이 없을 때까지(최대 3회) 반복."""
+    MAX_PASSES = 3
+
+    def get_schedule(self, cfg, batch_list: List[Batch], batch_sequence_list, machines) -> Tuple[List[int], int]:
+        schedule_list, _ = super().get_schedule(cfg, batch_list, batch_sequence_list, machines)
+        starts = {batch_list[b].start_time for sched in schedule_list for b in sched}
+
+        def cost(batch, s):
+            end = s + batch.processing_time
+            return sum(abs(end - d) for d in batch.due_date_list)
+
+        for _ in range(self.MAX_PASSES):
+            improved = False
+            for sched in schedule_list:
+                order = sorted(sched, key=lambda b: batch_list[b].start_time)
+                for k, b_idx in enumerate(order):
+                    batch = batch_list[b_idx]
+                    lo = batch.max_release_date
+                    if k > 0:
+                        lo = max(lo, batch_list[order[k - 1]].end_time)
+                    hi = batch_list[order[k + 1]].start_time - batch.processing_time if k + 1 < len(order) else None
+                    target = upper_median(batch.due_date_list) - batch.processing_time
+                    target = max(lo, target if hi is None else min(target, hi))
+                    current = cost(batch, batch.start_time)
+                    best_s, best_c = batch.start_time, current
+                    for direction in (-1, 1):
+                        s = target
+                        while (s >= lo) and (hi is None or s <= hi):
+                            if s == batch.start_time or s not in starts:
+                                c = cost(batch, s)
+                                if c < best_c:
+                                    best_s, best_c = s, c
+                                break
+                            s += direction
+                    if best_s != batch.start_time:
+                        starts.discard(batch.start_time)
+                        starts.add(best_s)
+                        batch.start_time = best_s
+                        batch.end_time = best_s + batch.processing_time
+                        batch.delay_time = best_c
+                        improved = True
+            if not improved:
+                break
+        return schedule_list, sum(batch.delay_time for batch in batch_list)
+
+
 class RealBackWardScheduler(BaseScheduler):
     def get_schedule(self, cfg, batch_list: List[Batch], batch_sequence_list, machines) -> Tuple[List[int], int]:
         if getattr(cfg, 'family_dict', None) is None:

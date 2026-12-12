@@ -12,14 +12,15 @@ grouping_sequencers_dispatcher = {'EDD': EDDGroupingSequencer, 'SST': SSTGroupin
                                   'RKGA': RKGAGroupingSequencer, 'BRKGA': BRKGAGroupingSequencer,
                                   'OBRKGA': OBRKGAGroupingSequencer,
                                   'SimA': SimAGroupingSequencer, 'Tabu': TabuGroupingSequencer}
-grouper_dispatcher = {'BFF': BFFPacker, 'ABFF': AdjustedBFFPacker, 'GBFF': GlobalBFFPacker}
+grouper_dispatcher = {'BFF': BFFPacker, 'ABFF': AdjustedBFFPacker, 'GBFF': GlobalBFFPacker,
+                      'RBFF': ReleaseAwareBFFPacker}
 integrated_grouper_dispatcher = {'CP': CPGrouper}
 scheduling_sequencer_dispatcher = {'LDD': LDDSchedulingSequencer,
                                    'EDD': EDDSchedulingSequencer, 'MB': MBSchedulingSequencer,
                                    'RKGA': RKGASchedulingSequencer, 'BRKGA': BRKGASchedulingSequencer,
                                    'OBRKGA': OBRKGASchedulingSequencer,
                                    'SimA': SimASchedulingSequencer, 'Tabu': TabuSchedulingSequencer}
-scheduler_dispatcher = {'GL': GLScheduler, 'IBH': IBHScheduler, 'BW': BackWardScheduler,
+scheduler_dispatcher = {'GL': GLScheduler, 'IBH': IBHScheduler, 'BW': BackWardScheduler, 'BWS': ShiftBackWardScheduler,
                         'RBW': RealBackWardScheduler}
 integrated_scheduler_dispatcher = {'CP': CPIntegratedScheduler, 'RCP': RealCPIntegratedScheduler}
                                    # 'ATC': ATCIntegratedScheduler, 'COVERT': COVERTIntegratedScheduler}

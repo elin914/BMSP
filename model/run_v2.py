@@ -39,10 +39,10 @@ def _cp_on(cfg, model_c, batch_list, data, limit=CP_LIMIT):
     return {'bins': len(batch_list), 'et': fit, 'p2_time': elapsed, 'cp_status': status, 'valid': ok}
 
 
-def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1, budget=None):
-    """budget: 평가 횟수 예산(조기 종료 끔). None이면 조기 종료 30세대 (v2 기본)"""
+def m_ga_cp(algorithm, grouping_fitness='rcbs', k=1, budget=None, extra=None):
+    """budget: 평가 횟수 예산(조기 종료 끔). None이면 조기 종료 30세대 (v2 기본). extra: 추가 cfg 덮어쓰기"""
     def run(n, f, p, seed, shuffle):
-        overrides = {'grouping_fitness': grouping_fitness}
+        overrides = {'grouping_fitness': grouping_fitness, **(extra or {})}
         if budget is not None:
             overrides['GAgrouper_parameter'] = {'early_stop_count': 10 ** 9, 'max_evaluations': budget}
         cfg = make_cfg(overrides)
@@ -117,6 +117,10 @@ METHODS = {
     'obrkga_b30k': (m_ga_cp('OBRKGA', budget=30000), True),
     'sur_relaxed': (m_ga_cp('OBRKGA', 'relaxed'), True),
     'sur_mix': (m_ga_cp('OBRKGA', 'mix'), True),   # (RCBS + relaxed) / 2
+    # 디코더 개선 후보: HBFF-R(release를 보는 배치 선택), RCBS-S(시작 시각 후처리)
+    'prop_rbff': (m_ga_cp('OBRKGA', extra={'grouper': 'RBFF', 'local_grouper': 'RBFF'}), True),
+    'prop_bws': (m_ga_cp('OBRKGA', extra={'local_scheduler': 'BWS'}), True),
+    'prop_rbff_bws': (m_ga_cp('OBRKGA', extra={'grouper': 'RBFF', 'local_grouper': 'RBFF', 'local_scheduler': 'BWS'}), True),
     'sur_due_dev': (m_ga_cp('OBRKGA', 'due_dev'), True),
     'sur_both_dev': (m_ga_cp('OBRKGA', 'both_dev'), True),
     'edd_cp': (m_rule_cp('EDD'), False),
@@ -135,7 +139,8 @@ EXPERIMENTS = {
     'exp1': ['prop', 'sur_relaxed', 'sur_due_dev', 'sur_both_dev'],
     'exp2': ['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 평가 예산 동일 (부록용)
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
-    'exp3_eq': ['sima_eq', 'tabu_eq'],   # 코드 검토 후 추가: SA/Tabu를 GA와 같은 평가 예산으로
+    'exp3_eq': ['sima_eq', 'tabu_eq'],
+    'improve': ['sur_mix', 'prop_rbff', 'prop_bws', 'prop_rbff_bws'],   # 실험 1과 같은 인스턴스·seed로 비교   # 코드 검토 후 추가: SA/Tabu를 GA와 같은 평가 예산으로
 }
 
 
