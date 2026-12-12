@@ -229,3 +229,15 @@ CHUNK_END 08:18
 [prop_rbff_bws] n=120 f=6 p=3 seed=43 | bins 42 et 1191 136.79s valid=True
 [prop_rbff_bws] n=120 f=6 p=3 seed=44 | bins 42 et 1162 83.97s valid=True
 [sur_mix] n=120 f=6 p=4 seed=42 | bins 37 et 1411 96.29s valid=True
+[sur_mix] n=120 f=6 p=4 seed=43 | bins 37 et 1345 85.94s valid=True
+[sur_mix] n=120 f=6 p=4 seed=44 | bins 37 et 1402 95.88s valid=True
+[prop_rbff] n=120 f=6 p=4 seed=42 | bins 37 et 1432 72.95s valid=True
+[prop_rbff] n=120 f=6 p=4 seed=43 | bins 37 et 1413 116.64s valid=True
+[prop_rbff] n=120 f=6 p=4 seed=44 | bins 37 et 1377 96.0s valid=True
+[prop_bws] n=120 f=6 p=4 seed=42 | bins 37 et 1438 105.32s valid=True
+[prop_bws] n=120 f=6 p=4 seed=43 | bins 37 et 1342 89.97s valid=True
+[prop_bws] n=120 f=6 p=4 seed=44 | bins 37 et 1426 56.23s valid=True
+[prop_rbff_bws] n=120 f=6 p=4 seed=42 | bins 37 et 1423 97.9s valid=True
+[prop_rbff_bws] n=120 f=6 p=4 seed=43 | bins 37 et 1404 102.28s valid=True
+[prop_rbff_bws] n=120 f=6 p=4 seed=44 | bins 37 et 1385 110.7s valid=True
+IMPROVE_DONE 08:57
