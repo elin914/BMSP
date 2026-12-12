@@ -1,0 +1,2 @@
+{"commit": "4f813f2", "started": "2026-12-12T09:31:34", "methods": ["prop", "prop_top5"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
+{"commit": "f00ef2b", "started": "2026-12-12T11:01:44", "methods": ["prop", "prop_top5"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
