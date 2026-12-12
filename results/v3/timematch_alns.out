@@ -26,3 +26,5 @@
 [alns_t120] n=120 f=6 p=0 seed=42 | bins 44 et 956 120.02s valid=True
 [alns_t120] n=120 f=6 p=1 seed=42 | bins 41 et 774 120.02s valid=True
 [alns_t120] n=120 f=6 p=2 seed=42 | bins 45 et 1053 120.02s valid=True
+[alns_t120] n=120 f=6 p=3 seed=42 | bins 42 et 1152 120.03s valid=True
+[alns_t120] n=120 f=6 p=4 seed=42 | bins 37 et 1402 120.02s valid=True
