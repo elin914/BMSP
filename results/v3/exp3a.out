@@ -1,0 +1,2 @@
+[prop] n=30 f=3 p=0 seed=42 | bins 11 et 120 3.18s valid=True
+[prop] n=30 f=3 p=0 seed=43 | bins 11 et 117 3.4s valid=True
