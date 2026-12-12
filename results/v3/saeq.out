@@ -79,3 +79,12 @@
 [sima_eq] n=120 f=6 p=1 seed=42 | bins 41 et 742 321.57s valid=True
 [sima_eq] n=120 f=6 p=1 seed=43 | bins 41 et 786 315.97s valid=True
 [sima_eq] n=120 f=6 p=1 seed=44 | bins 41 et 697 318.35s valid=True
+[sima_eq] n=120 f=6 p=2 seed=42 | bins 45 et 1066 401.59s valid=True
+[sima_eq] n=120 f=6 p=2 seed=43 | bins 45 et 1090 418.33s valid=True
+[sima_eq] n=120 f=6 p=2 seed=44 | bins 45 et 1006 354.46s valid=True
+[sima_eq] n=120 f=6 p=3 seed=42 | bins 42 et 1244 344.15s valid=True
+[sima_eq] n=120 f=6 p=3 seed=43 | bins 42 et 1155 328.58s valid=True
+[sima_eq] n=120 f=6 p=3 seed=44 | bins 42 et 1171 333.41s valid=True
+[sima_eq] n=120 f=6 p=4 seed=42 | bins 37 et 1322 317.71s valid=True
+[sima_eq] n=120 f=6 p=4 seed=43 | bins 37 et 1396 326.81s valid=True
+[sima_eq] n=120 f=6 p=4 seed=44 | bins 37 et 1469 337.02s valid=True
