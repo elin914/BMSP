@@ -17,3 +17,4 @@
 [exact] n=15 f=3 p=1 | exact 4/12 (OPTIMAL,OPTIMAL) | prop 4/12 top5 12
 [exact] n=15 f=3 p=2 | exact 8/35 (OPTIMAL,OPTIMAL) | prop 8/35 top5 35
 [exact] n=15 f=3 p=3 | exact 9/29 (OPTIMAL,OPTIMAL) | prop 9/29 top5 29
+[exact] n=15 f=3 p=4 | exact 5/15 (OPTIMAL,OPTIMAL) | prop 5/15 top5 15
