@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from pilots import SEED, make_cfg, make_instance, run_phase1, top_k_groupings, cp_solve, rcbs_value
 from validate import validate_solution
+from models import test_model_builder
 
 CP_LIMIT = 10
 STOCHASTIC_SEEDS = 10
@@ -106,6 +107,22 @@ def m_gaga(n, f, p, seed, shuffle):
             'cp_status': '', 'valid': ok}
 
 
+def m_batc(with_cp):
+    """외부 비교 기준: BATC 계열 디스패칭(2D 패킹 적용, 파라미터 격자에서 최선). with_cp면 그 묶음을 CP로 다시 스케줄"""
+    def run(n, f, p, seed, shuffle):
+        from baselines import batc_best
+        cfg = make_cfg()
+        data = make_instance(cfg, n, f, p, shuffle)
+        bl, sl, et, ok, params, elapsed = batc_best(data)
+        info = {'P1_time': elapsed, 'P1_bins': len(bl), 'P1_fitness': et}
+        if not with_cp:
+            return {**info, 'bins': len(bl), 'et': et, 'p2_time': 0, 'cp_status': str(params), 'valid': ok}
+        cfg.grouping_sequencer = 'OBRKGA'   # 빌더 요구사항일 뿐, GA는 돌리지 않음
+        model_s, model_c = test_model_builder(cfg)
+        return {**info, **_cp_on(cfg, model_c, bl, data)}
+    return run
+
+
 METHODS = {
     'prop': (m_ga_cp('OBRKGA'), True),
     'prop_top5': (m_ga_cp('OBRKGA', k=5), True),
@@ -136,6 +153,8 @@ METHODS = {
     'sima_eq': (m_meta_eq('SimA'), True),     # 평가 예산 = GA 수준 (EQ_BUDGET)
     'tabu_eq': (m_meta_eq('Tabu'), True),
     'gaga': (m_gaga, True),
+    'batc': (m_batc(False), False),      # 외부 비교 기준 (결정적)
+    'batc_cp': (m_batc(True), False),
 }
 
 ALL_SIZES = [(30, 3), (30, 6), (60, 3), (60, 6), (120, 3), (120, 6)]
