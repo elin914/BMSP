@@ -7,6 +7,7 @@
      (r_b: 배치 안 가장 늦은 준비 시각, p̄: 남은 job의 평균 처리시간)
   3) 지수가 가장 큰 배치를 가장 먼저 비는 기계에 넣는다. 시작 = max(기계 빈 시각, r_b)
      [+ E/T 변형: 중앙값 납기 - p 보다 이르면 그때까지 늦춤], 이미 쓰인 시작 시각이면 1씩 늦춘다(자원 제약).
+κ2 = inf이면 마지막 할인 항이 1이 되어 BATC-II 표준형과 같다(문헌 공식은 원문 확인 필요: docs/literature/external_baselines.md).
 파라미터(κ1, κ2, Δt, 늦춤 여부)는 격자에서 인스턴스마다 가장 좋은 해(배치 수, E/T 사전식)를 고른다 — 원 논문들의 방식.
 가정·변경 사항(원고에 명시): 용량은 job 수 대신 2D 패킹, 가중치 1, 목적은 E/T이므로 늦춤 변형을 함께 시험.
 """
@@ -19,7 +20,7 @@ from models.groupers import EMS, BFFPacker, AdjustedBFFPacker
 from validate import validate_solution
 
 KAPPA1 = (0.5, 1, 1.5, 2, 3, 4, 5)
-KAPPA2 = (0.25, 0.5, 1, 2)
+KAPPA2 = (0.25, 0.5, 1, 2, float('inf'))   # inf = 준비 시각 추가 할인 없음 (BATC-II 표준형)
 LOOKAHEAD = (0, 0.5, 1, 2, 4)    # × p̄ (길수록 더 기다려 배치를 채움)
 DELAY = (False, True)
 

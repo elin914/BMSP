@@ -158,3 +158,5 @@ CHUNK_END 06:21
 [sur_mix] n=120 f=3 p=3 seed=42 | bins 42 et 1210 84.88s valid=True
 [sur_mix] n=120 f=3 p=3 seed=43 | bins 42 et 1314 95.08s valid=True
 [sur_mix] n=120 f=3 p=3 seed=44 | bins 42 et 1191 105.81s valid=True
+[prop_rbff] n=120 f=3 p=3 seed=42 | bins 42 et 1279 74.93s valid=True
+[prop_rbff] n=120 f=3 p=3 seed=43 | bins 42 et 1278 96.6s valid=True
