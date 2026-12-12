@@ -405,3 +405,4 @@ CHUNK_END 02:37
 [sur_due_dev] n=120 f=6 p=1 seed=44 | bins 41 et 846 60.54s valid=True
 [sur_due_dev] n=120 f=6 p=1 seed=45 | bins 41 et 821 61.29s valid=True
 [sur_due_dev] n=120 f=6 p=1 seed=46 | bins 41 et 814 55.41s valid=True
+[prop] n=120 f=6 p=2 seed=42 | bins 45 et 1253 83.12s valid=True
