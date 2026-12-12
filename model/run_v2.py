@@ -41,7 +41,7 @@ def _cp_on(cfg, model_c, batch_list, data, limit=CP_LIMIT):
     return {'bins': len(batch_list), 'et': fit, 'p2_time': elapsed, 'cp_status': status, 'valid': ok}
 
 
-def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None):
+def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None, cp_total=None):
     """budget: 평가 횟수 예산(조기 종료 끔). None이면 조기 종료 30세대 (v2 기본). extra: 추가 cfg 덮어쓰기
     grouping_fitness: None이면 기본 평가(pilots.V2_CFG, --fitness로 바꿈)"""
     def run(n, f, p, seed, shuffle):
@@ -64,7 +64,7 @@ def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None):
             elapsed = time.time() - t0  # 후보 추출 시간도 2단계 시간에 포함
             results = []
             for bl, _, _ in cands:
-                r = _cp_on(cfg, model_c, bl, data, CP_LIMIT / len(cands))
+                r = _cp_on(cfg, model_c, bl, data, (cp_total or CP_LIMIT) / len(cands))
                 elapsed += r['p2_time']
                 results.append(r)
             best = min(results, key=lambda r: r['et'])
@@ -168,6 +168,7 @@ METHODS = {
     'prop': (m_ga_cp('OBRKGA'), True),
     'prop_top5': (m_ga_cp('OBRKGA', k=5), True),
     'prop_top10': (m_ga_cp('OBRKGA', k=10), True),
+    'prop_top50_100s': (m_ga_cp('OBRKGA', k=50, cp_total=100), True),   # CP-SAT 120초와 비슷한 시간: 상위 50개 × 2초
     'rkga': (m_ga_cp('RKGA'), True),
     'brkga': (m_ga_cp('BRKGA'), True),
     'rkga_b30k': (m_ga_cp('RKGA', budget=30000), True),
