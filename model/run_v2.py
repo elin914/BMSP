@@ -123,6 +123,28 @@ def m_batc(with_cp):
     return run
 
 
+
+def m_cpsat(limit):
+    """외부 비교 기준: 전체 문제를 한 모델로 푸는 정확해 모델(CP-SAT, 4스레드, 시간 제한).
+    배치 수 상한 = BATC 디스패칭 해의 배치 수(우리 방법의 해는 쓰지 않음), 초기해 힌트 없음."""
+    def run(n, f, p, seed, shuffle):
+        from baselines import batc_best
+        from exact_cpsat import solve_exact
+        from models.integrated_schedulers import assign_machines
+        cfg = make_cfg()
+        data = make_instance(cfg, n, f, p, shuffle)
+        ub = len(batc_best(data)[0])
+        res = solve_exact(data.job_list, data.machines, max_batches=ub, time_limit=limit, workers=4)
+        info = {'P1_time': res['time'], 'p2_time': 0, 'P1_bins': ub,
+                'cp_status': f"{res['status1']}/{res['status2']}"}
+        if not res.get('batch_list'):
+            return {**info, 'bins': res['bins'], 'et': '', 'valid': False}
+        schedule = assign_machines(res['batch_list'], data.machines.n_machine)
+        ok = not validate_solution(res['batch_list'], schedule, data.job_list, data.machines, res['et'])
+        return {**info, 'bins': res['bins'], 'et': res['et'], 'P1_fitness': res['et_bound'], 'valid': ok}
+    return run
+
+
 METHODS = {
     'prop': (m_ga_cp('OBRKGA'), True),
     'prop_top5': (m_ga_cp('OBRKGA', k=5), True),
@@ -155,6 +177,7 @@ METHODS = {
     'gaga': (m_gaga, True),
     'batc': (m_batc(False), False),      # 외부 비교 기준 (결정적)
     'batc_cp': (m_batc(True), False),
+    'cpsat120': (m_cpsat(120), False),   # 외부 비교 기준: 단일 정확해 모델, 120초 (P1_fitness = E/T 하한)
 }
 
 ALL_SIZES = [(30, 3), (30, 6), (60, 3), (60, 6), (120, 3), (120, 6)]
@@ -163,6 +186,7 @@ EXPERIMENTS = {
     'exp2': ['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 평가 예산 동일 (부록용)
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
     'exp3_eq': ['sima_eq', 'tabu_eq'],
+    'ext': ['batc', 'batc_cp', 'cpsat120'],   # 외부 비교 기준 (디스패칭, 디스패칭+CP, 단일 정확해 모델)
     'mixw': ['sur_mix25', 'sur_mix75', 'sur_mix'],   # mix 가중치 민감도 (w = RCBS 비중)
     'supp': ['prop_gbff', 'rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 부록: 패커 비교 + 같은 예산의 GA 변형(OED 초기해)
     'improve': ['sur_mix', 'prop_rbff', 'prop_bws', 'prop_rbff_bws'],   # 실험 1과 같은 인스턴스·seed로 비교   # 코드 검토 후 추가: SA/Tabu를 GA와 같은 평가 예산으로
