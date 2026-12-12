@@ -121,6 +121,8 @@ METHODS = {
     'prop_rbff': (m_ga_cp('OBRKGA', extra={'grouper': 'RBFF', 'local_grouper': 'RBFF'}), True),
     'prop_bws': (m_ga_cp('OBRKGA', extra={'local_scheduler': 'BWS'}), True),
     'prop_rbff_bws': (m_ga_cp('OBRKGA', extra={'grouper': 'RBFF', 'local_grouper': 'RBFF', 'local_scheduler': 'BWS'}), True),
+    # 패커 비교: 납기 근접 배치 우선(HBFF) 대신 모든 열린 배치에서 가장 잘 맞는 공간(GBFF)
+    'prop_gbff': (m_ga_cp('OBRKGA', extra={'grouper': 'GBFF', 'local_grouper': 'GBFF'}), True),
     'sur_due_dev': (m_ga_cp('OBRKGA', 'due_dev'), True),
     'sur_both_dev': (m_ga_cp('OBRKGA', 'both_dev'), True),
     'edd_cp': (m_rule_cp('EDD'), False),
@@ -140,6 +142,7 @@ EXPERIMENTS = {
     'exp2': ['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 평가 예산 동일 (부록용)
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
     'exp3_eq': ['sima_eq', 'tabu_eq'],
+    'supp': ['prop_gbff', 'rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 부록: 패커 비교 + 같은 예산의 GA 변형(OED 초기해)
     'improve': ['sur_mix', 'prop_rbff', 'prop_bws', 'prop_rbff_bws'],   # 실험 1과 같은 인스턴스·seed로 비교   # 코드 검토 후 추가: SA/Tabu를 GA와 같은 평가 예산으로
 }
 
