@@ -127,6 +127,21 @@ def m_batc(with_cp):
 
 
 
+
+def m_alns(n, f, p, seed, shuffle):
+    """외부 비교 기준: 묶음 기반 ALNS(Ropke & Pisinger 2006 틀, model/alns.py) -> 최고 묶음을 CP로.
+    평가 = 제안 방법과 같은 1단계 평가, 예산 = GA 수준 평가 횟수(EQ_BUDGET)"""
+    from alns import ALNS
+    cfg = make_cfg()
+    cfg.grouping_sequencer = 'OBRKGA'   # 빌더 요구사항일 뿐
+    data = make_instance(cfg, n, f, p, shuffle)
+    model_s, model_c = test_model_builder(cfg)
+    bl, rcbs, info = ALNS(cfg, data, budget=EQ_BUDGET[n], seed=seed).solve()
+    res = _cp_on(cfg, model_c, bl, data)
+    return {'P1_time': info['time'], 'P1_bins': len(bl), 'P1_fitness': rcbs, 'n_eval': info['n_eval'],
+            'n_gen': info['iters'], **res}
+
+
 def m_cpsat(limit):
     """외부 비교 기준: 전체 문제를 한 모델로 푸는 정확해 모델(CP-SAT, 4스레드, 시간 제한).
     배치 수 상한 = BATC 디스패칭 해의 배치 수(우리 방법의 해는 쓰지 않음), 초기해 힌트 없음."""
@@ -180,6 +195,7 @@ METHODS = {
     'gaga': (m_gaga, True),
     'batc': (m_batc(False), False),      # 외부 비교 기준 (결정적)
     'batc_cp': (m_batc(True), False),
+    'alns_cp': (m_alns, True),           # 외부 비교 기준: 묶음 기반 ALNS + CP
     'cpsat120': (m_cpsat(120), False),   # 외부 비교 기준: 단일 정확해 모델, 120초 (P1_fitness = E/T 하한)
 }
 
@@ -189,7 +205,8 @@ EXPERIMENTS = {
     'exp2': ['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 평가 예산 동일 (부록용)
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
     'exp3_eq': ['sima_eq', 'tabu_eq'],
-    'ext': ['batc', 'batc_cp', 'cpsat120'],   # 외부 비교 기준 (디스패칭, 디스패칭+CP, 단일 정확해 모델)
+    'ext': ['batc', 'batc_cp', 'cpsat120'],
+    'ext_alns': ['alns_cp'],   # 외부 비교 기준 (디스패칭, 디스패칭+CP, 단일 정확해 모델)
     'mixw': ['sur_mix25', 'sur_mix75', 'sur_mix'],   # mix 가중치 민감도 (w = RCBS 비중)
     'supp': ['prop_gbff', 'rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 부록: 패커 비교 + 같은 예산의 GA 변형(OED 초기해)
     'improve': ['sur_mix', 'prop_rbff', 'prop_bws', 'prop_rbff_bws'],   # 실험 1과 같은 인스턴스·seed로 비교   # 코드 검토 후 추가: SA/Tabu를 GA와 같은 평가 예산으로
