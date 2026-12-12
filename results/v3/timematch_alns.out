@@ -18,3 +18,6 @@
 [alns_t120] n=60 f=6 p=2 seed=42 | bins 23 et 304 85.69s valid=True
 [alns_t120] n=60 f=6 p=3 seed=42 | bins 28 et 408 93.74s valid=True
 [alns_t120] n=60 f=6 p=4 seed=42 | bins 19 et 329 92.07s valid=True
+[alns_t120] n=120 f=3 p=0 seed=42 | bins 42 et 1044 120.02s valid=True
+[alns_t120] n=120 f=3 p=1 seed=42 | bins 40 et 541 120.03s valid=True
+[alns_t120] n=120 f=3 p=2 seed=42 | bins 40 et 1225 120.02s valid=True
