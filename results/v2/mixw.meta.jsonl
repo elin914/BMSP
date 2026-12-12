@@ -1,0 +1,3 @@
+{"commit": "cf0047a", "started": "2026-12-12T06:23:32", "methods": ["sur_mix25", "sur_mix75"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 3, "shuffle": true, "cp_limit": 10}
+{"commit": "4c66cc2", "started": "2026-12-12T07:53:34", "methods": ["sur_mix25", "sur_mix75"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 3, "shuffle": true, "cp_limit": 10}
+{"commit": "8403ea2", "started": "2026-12-12T08:15:01", "methods": ["sur_mix"], "sizes": [[30, 3], [30, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 3, "shuffle": true, "cp_limit": 10}
