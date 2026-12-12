@@ -1,0 +1,1 @@
+[exp2] n=30 f=3 p=0 seed=42 | P1 2.47s bins 11 cands 10 | rcbs 131 k1 123 old 123 2x 123 top5 120 top10 117 | rho 0.3 valid=True

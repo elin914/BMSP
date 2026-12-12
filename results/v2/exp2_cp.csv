@@ -1,0 +1,2 @@
+﻿n,f,problem,seed,P1_time,P1_bins,P1_fitness,n_eval,n_gen,n_cands,cand_time,rcbs_best,relaxed_best,bws_best,k1,k1_status,k1_old,k1_old_status,k1_2x,k1_2x_status,top5,top10,best_cp_rank,rho_rcbs,rho_relaxed,rho_bws,rho_mix,valid,commit
+30,3,0,42,2.47,11,131,31599,37,10,0.25,131,64,130,123,Optimal,123,Optimal,123,Optimal,120,117,5,0.3,0.616,-0.099,0.491,True,0dd25cd
