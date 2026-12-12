@@ -110,3 +110,4 @@
 [sur_mix] n=60 f=6 p=4 seed=43 | bins 19 et 319 26.34s valid=True
 [sur_mix] n=60 f=6 p=4 seed=44 | bins 19 et 319 34.46s valid=True
 [prop_rbff] n=60 f=6 p=4 seed=42 | bins 19 et 324 27.86s valid=True
+[prop_rbff] n=60 f=6 p=4 seed=43 | bins 19 et 329 33.95s valid=True
