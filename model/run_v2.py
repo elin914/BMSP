@@ -117,6 +117,8 @@ METHODS = {
     'obrkga_b30k': (m_ga_cp('OBRKGA', budget=30000), True),
     'sur_relaxed': (m_ga_cp('OBRKGA', 'relaxed'), True),
     'sur_mix': (m_ga_cp('OBRKGA', 'mix'), True),   # (RCBS + relaxed) / 2
+    'sur_mix25': (m_ga_cp('OBRKGA', 'mix', extra={'grouping_mix_weight': 0.25}), True),   # 0.25 RCBS + 0.75 relaxed
+    'sur_mix75': (m_ga_cp('OBRKGA', 'mix', extra={'grouping_mix_weight': 0.75}), True),   # 0.75 RCBS + 0.25 relaxed
     # 디코더 개선 후보: HBFF-R(release를 보는 배치 선택), RCBS-S(시작 시각 후처리)
     'prop_rbff': (m_ga_cp('OBRKGA', extra={'grouper': 'RBFF', 'local_grouper': 'RBFF'}), True),
     'prop_bws': (m_ga_cp('OBRKGA', extra={'local_scheduler': 'BWS'}), True),
@@ -142,6 +144,7 @@ EXPERIMENTS = {
     'exp2': ['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 평가 예산 동일 (부록용)
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
     'exp3_eq': ['sima_eq', 'tabu_eq'],
+    'mixw': ['sur_mix25', 'sur_mix75', 'sur_mix'],   # mix 가중치 민감도 (w = RCBS 비중)
     'supp': ['prop_gbff', 'rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 부록: 패커 비교 + 같은 예산의 GA 변형(OED 초기해)
     'improve': ['sur_mix', 'prop_rbff', 'prop_bws', 'prop_rbff_bws'],   # 실험 1과 같은 인스턴스·seed로 비교   # 코드 검토 후 추가: SA/Tabu를 GA와 같은 평가 예산으로
 }
