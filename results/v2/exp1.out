@@ -257,3 +257,4 @@ EXP1_STOPPED
 [prop] n=60 f=6 p=2 seed=42 | bins 23 et 330 24.4s valid=True
 [prop] n=60 f=6 p=2 seed=43 | bins 23 et 332 32.53s valid=True
 [prop] n=60 f=6 p=2 seed=44 | bins 23 et 304 25.12s valid=True
+[prop] n=60 f=6 p=2 seed=45 | bins 23 et 330 27.71s valid=True
