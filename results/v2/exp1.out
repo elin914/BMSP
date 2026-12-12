@@ -190,3 +190,5 @@ EXP1_STOPPED
 [sur_relaxed] n=30 f=6 p=2 seed=42 | bins 15 et 99 7.09s valid=True
 [sur_relaxed] n=30 f=6 p=2 seed=43 | bins 15 et 99 7.19s valid=True
 [sur_relaxed] n=30 f=6 p=2 seed=44 | bins 15 et 99 7.51s valid=True
+[sur_relaxed] n=30 f=6 p=2 seed=45 | bins 15 et 99 7.28s valid=True
+[sur_relaxed] n=30 f=6 p=2 seed=46 | bins 15 et 99 6.55s valid=True
