@@ -22,3 +22,6 @@
 [alns_t120] n=120 f=3 p=1 seed=42 | bins 40 et 541 120.03s valid=True
 [alns_t120] n=120 f=3 p=2 seed=42 | bins 40 et 1225 120.02s valid=True
 [alns_t120] n=120 f=3 p=3 seed=42 | bins 42 et 1266 120.02s valid=True
+[alns_t120] n=120 f=3 p=4 seed=42 | bins 36 et 878 120.03s valid=True
+[alns_t120] n=120 f=6 p=0 seed=42 | bins 44 et 956 120.02s valid=True
+[alns_t120] n=120 f=6 p=1 seed=42 | bins 41 et 774 120.02s valid=True
