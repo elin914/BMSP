@@ -1,0 +1,2 @@
+{"commit": "88b3c32", "started": "2026-12-12T06:52:24", "methods": ["batc", "batc_cp", "cpsat120"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 10, "shuffle": true, "cp_limit": 10}
+{"note": "batc and batc_cp rows in ext.csv were produced by the first BATC implementation (commit 88b3c32), before it was corrected to the published BATC-II form (D29). Use results/v2/ext_batc.csv for BATC. cpsat120 rows are valid (its batch upper bound came from the old BATC, which only bounds the model size)."}
