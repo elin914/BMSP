@@ -14,3 +14,4 @@
 [alns_t120] n=60 f=3 p=3 seed=42 | bins 26 et 606 120.03s valid=True
 [alns_t120] n=60 f=3 p=4 seed=42 | bins 19 et 281 118.79s valid=True
 [alns_t120] n=60 f=6 p=0 seed=42 | bins 25 et 414 87.41s valid=True
+[alns_t120] n=60 f=6 p=1 seed=42 | bins 24 et 230 86.46s valid=True
