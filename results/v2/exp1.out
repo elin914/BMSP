@@ -313,3 +313,4 @@ EXP1_STOPPED
 [sur_due_dev] n=120 f=3 p=0 seed=43 | bins 41 et 1378 100.76s valid=True
 [sur_due_dev] n=120 f=3 p=0 seed=44 | bins 41 et 1586 86.91s valid=True
 [sur_due_dev] n=120 f=3 p=0 seed=45 | bins 41 et 1416 85.78s valid=True
+[sur_due_dev] n=120 f=3 p=0 seed=46 | bins 41 et 1582 71.41s valid=True
