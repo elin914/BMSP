@@ -176,6 +176,7 @@ METHODS = {
     'obrkga_b30k': (m_ga_cp('OBRKGA', budget=30000), True),
     'sur_relaxed': (m_ga_cp('OBRKGA', 'relaxed'), True),
     'sur_mix': (m_ga_cp('OBRKGA', 'mix'), True),   # (RCBS + relaxed) / 2
+    'sur_rcbs': (m_ga_cp('OBRKGA', 'rcbs'), True),   # RCBS만 (기본 평가를 mix로 바꿨을 때 비교용)
     'sur_mix25': (m_ga_cp('OBRKGA', 'mix', extra={'grouping_mix_weight': 0.25}), True),   # 0.25 RCBS + 0.75 relaxed
     'sur_mix75': (m_ga_cp('OBRKGA', 'mix', extra={'grouping_mix_weight': 0.75}), True),   # 0.75 RCBS + 0.25 relaxed
     # 디코더 개선 후보: HBFF-R(release를 보는 배치 선택), RCBS-S(시작 시각 후처리)
