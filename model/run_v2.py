@@ -99,6 +99,7 @@ METHODS = {
     'brkga_b30k': (m_ga_cp('BRKGA', budget=30000), True),
     'obrkga_b30k': (m_ga_cp('OBRKGA', budget=30000), True),
     'sur_relaxed': (m_ga_cp('OBRKGA', 'relaxed'), True),
+    'sur_mix': (m_ga_cp('OBRKGA', 'mix'), True),   # (RCBS + relaxed) / 2
     'sur_due_dev': (m_ga_cp('OBRKGA', 'due_dev'), True),
     'sur_both_dev': (m_ga_cp('OBRKGA', 'both_dev'), True),
     'edd_cp': (m_rule_cp('EDD'), False),

@@ -121,6 +121,10 @@ class BFFPacker(BaseGrouper):
         mode = getattr(cfg, 'grouping_fitness', 'rcbs')
         if mode == 'rcbs':
             return batch_list, rcbs_fitness
+        if mode == 'mix':
+            # 같은 묶음에 대해 relaxed는 CP 최적값의 하한, RCBS는 실행 가능한 일정(상한) -> 두 값의 가중 평균
+            w = getattr(cfg, 'grouping_mix_weight', 0.5)
+            return batch_list, int(round(w * rcbs_fitness + (1 - w) * surrogate_fitness(batch_list, 'relaxed')))
         return batch_list, surrogate_fitness(batch_list, mode)
 
     @staticmethod
