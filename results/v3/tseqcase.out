@@ -87,3 +87,4 @@
 [tabu_eq] n=120 f=6 p=3 seed=44 | bins 42 et 1194 82.94s valid=True
 [tabu_eq] n=120 f=6 p=4 seed=42 | bins 37 et 1333 80.68s valid=True
 [tabu_eq] n=120 f=6 p=4 seed=43 | bins 37 et 1383 79.08s valid=True
+[tabu_eq] n=120 f=6 p=4 seed=44 | bins 37 et 1391 80.74s valid=True
