@@ -1,0 +1,1 @@
+{"commit": "4f07d26", "started": "2026-12-12T09:28:42", "methods": ["prop_top50_100s"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 1, "shuffle": true, "cp_limit": 10, "fitness": "rcbs"}
