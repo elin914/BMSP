@@ -392,3 +392,14 @@ CHUNK_END 02:37
 [sur_due_dev] n=120 f=6 p=0 seed=46 | bins 44 et 1048 64.7s valid=True
 [prop] n=120 f=6 p=1 seed=42 | bins 41 et 726 91.65s valid=True
 [prop] n=120 f=6 p=1 seed=43 | bins 41 et 832 80.71s valid=True
+[prop] n=120 f=6 p=1 seed=44 | bins 41 et 717 99.24s valid=True
+[prop] n=120 f=6 p=1 seed=45 | bins 41 et 694 80.82s valid=True
+[prop] n=120 f=6 p=1 seed=46 | bins 41 et 740 122.67s valid=True
+[sur_relaxed] n=120 f=6 p=1 seed=42 | bins 41 et 787 60.45s valid=True
+[sur_relaxed] n=120 f=6 p=1 seed=43 | bins 41 et 758 60.91s valid=True
+[sur_relaxed] n=120 f=6 p=1 seed=44 | bins 41 et 751 69.07s valid=True
+[sur_relaxed] n=120 f=6 p=1 seed=45 | bins 41 et 700 54.83s valid=True
+[sur_relaxed] n=120 f=6 p=1 seed=46 | bins 41 et 764 53.9s valid=True
+[sur_due_dev] n=120 f=6 p=1 seed=42 | bins 41 et 803 66.99s valid=True
+[sur_due_dev] n=120 f=6 p=1 seed=43 | bins 41 et 818 74.77s valid=True
+[sur_due_dev] n=120 f=6 p=1 seed=44 | bins 41 et 846 60.54s valid=True
