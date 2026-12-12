@@ -12,6 +12,7 @@
   배치 가능 여부 = 배치의 job을 면적 내림차순으로 EMS best-fit(회전 허용)했을 때 모두 들어가는가
 수용: 담금질(처음에 5% 나쁜 해를 0.5 확률로 받도록 온도 설정, 기하 냉각), 가중치: 점수 33/9/13, 반응 0.1, 구간 100회
 종료: 평가 횟수 예산(GA와 같은 EQ_BUDGET; 이미 평가한 묶음은 세지 않음), 반복 상한, 또는 시간 제한
+      (시간 제한이 있으면 냉각도 쓴 시간 비율을 따른다)
 삽입 잡음: 비용에 ±NOISE×(납기 범위) 균등 잡음을 더하는 변형을 적응형으로 고름 (Ropke & Pisinger 2006)
 """
 import math
@@ -262,8 +263,11 @@ class ALNS:
             nd[di] += 1
             nr[ri] += 1
             nn[ni] += 1
-            # 온도: 쓴 예산 비율에 따라 t0 -> 0.01 로 기하 냉각
-            temp = t0 * (0.01 / t0) ** (self.n_eval / self.budget) if t0 > 0.01 else t0
+            # 온도: 쓴 예산 비율(시간 제한이 있으면 쓴 시간 비율과 큰 쪽)에 따라 t0 -> 0.01 로 기하 냉각
+            progress = self.n_eval / self.budget
+            if self.time_limit:
+                progress = max(progress, min(1.0, (time.time() - start) / self.time_limit))
+            temp = t0 * (0.01 / t0) ** progress if t0 > 0.01 else t0
             if it % SEGMENT == 0:
                 for w, s, c in ((wd, sd, nd), (wr, sr, nr), (wn, sn, nn)):
                     for i in range(len(w)):

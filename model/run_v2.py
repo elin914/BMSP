@@ -140,15 +140,17 @@ def m_batc(with_cp, extended=False):
 
 
 
-def m_alns(n, f, p, seed, shuffle):
+def m_alns(n, f, p, seed, shuffle, time_total=None):
     """외부 비교 기준: 묶음 기반 ALNS(Ropke & Pisinger 2006 틀, model/alns.py) -> 최고 묶음을 CP로.
-    평가 = 제안 방법과 같은 1단계 평가, 예산 = GA 수준 평가 횟수(EQ_BUDGET)"""
+    평가 = 제안 방법과 같은 1단계 평가, 예산 = GA 수준 평가 횟수(EQ_BUDGET)
+    time_total: 전체 시간 맞춤 변형. ALNS 시간 제한 = time_total - CP_LIMIT (예산은 상한으로만 남음)"""
     from alns import ALNS
     cfg = make_cfg()
     cfg.grouping_sequencer = 'OBRKGA'   # 빌더 요구사항일 뿐
     data = make_instance(cfg, n, f, p, shuffle)
     model_s, model_c = test_model_builder(cfg)
-    bl, rcbs, info = ALNS(cfg, data, budget=EQ_BUDGET[n], seed=seed).solve()
+    limit = None if time_total is None else time_total - CP_LIMIT
+    bl, rcbs, info = ALNS(cfg, data, budget=EQ_BUDGET[n], time_limit=limit, seed=seed).solve()
     res = _cp_on(cfg, model_c, bl, data)
     return {'P1_time': info['time'], 'P1_bins': len(bl), 'P1_fitness': rcbs, 'n_eval': info['n_eval'],
             'n_gen': info['iters'], **res}
@@ -211,6 +213,7 @@ METHODS = {
     'batc_x': (m_batc(False, True), False),   # 확장형 격자 (E/T용 늦춤 등)
     'batc_cp': (m_batc(True, True), False),   # 확장형 최선 묶음 + CP
     'alns_cp': (m_alns, True),           # 외부 비교 기준: 묶음 기반 ALNS + CP
+    'alns_t120': (lambda n, f, p, seed, shuffle: m_alns(n, f, p, seed, shuffle, time_total=120), True),  # 전체 120초
     'cpsat120': (m_cpsat(120), False),   # 외부 비교 기준: 단일 정확해 모델, 120초 (P1_fitness = E/T 하한)
 }
 
@@ -223,6 +226,7 @@ EXPERIMENTS = {
     'ext': ['batc', 'batc_cp', 'cpsat120'],
     'ext_batc': ['batc', 'batc_x', 'batc_cp'],   # BATC 수정판 재실행 (문헌 공식 확인 후)
     'ext_alns': ['alns_cp'],   # 외부 비교 기준 (디스패칭, 디스패칭+CP, 단일 정확해 모델)
+    'timematch_alns': ['alns_t120'],   # ALNS + CP, 전체 120초 (prop_t120, cpsat120과 같은 시간)
     'mixw': ['sur_mix25', 'sur_mix75', 'sur_mix'],   # mix 가중치 민감도 (w = RCBS 비중)
     'supp': ['prop_gbff', 'rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 부록: 패커 비교 + 같은 예산의 GA 변형(OED 초기해)
     'improve': ['sur_mix', 'prop_rbff', 'prop_bws', 'prop_rbff_bws'],   # 실험 1과 같은 인스턴스·seed로 비교   # 코드 검토 후 추가: SA/Tabu를 GA와 같은 평가 예산으로
