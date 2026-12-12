@@ -1,0 +1,1 @@
+{"commit": "4f813f2", "started": "2026-12-12T09:31:48", "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 3, "k": 10, "short": 2, "long": 10, "shuffle": true, "fitness": "mix"}

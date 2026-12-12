@@ -1,0 +1,11 @@
+﻿n,f,problem,seed,rank,bins,rcbs,relaxed,bws,cp_short,status,valid,fitness
+30,3,0,42,0,11,132,63,131,120,Optimal,True,mix
+30,3,0,42,1,11,133,63,133,117,Optimal,True,mix
+30,3,0,42,2,11,132,64,132,121,Optimal,True,mix
+30,3,0,42,3,11,131,64,130,123,Optimal,True,mix
+30,3,0,42,4,11,134,66,133,120,Optimal,True,mix
+30,3,0,42,5,11,135,66,135,117,Optimal,True,mix
+30,3,0,42,6,11,134,67,134,123,Optimal,True,mix
+30,3,0,42,7,11,134,67,133,125,Optimal,True,mix
+30,3,0,42,8,11,133,69,132,127,Optimal,True,mix
+30,3,0,42,9,11,138,64,137,118,Optimal,True,mix
