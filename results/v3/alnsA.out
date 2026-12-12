@@ -58,3 +58,5 @@
 [alns_cp] n=60 f=6 p=4 seed=42 | bins 19 et 329 78.6s valid=True
 [alns_cp] n=60 f=6 p=4 seed=43 | bins 19 et 334 79.53s valid=True
 [alns_cp] n=60 f=6 p=4 seed=44 | bins 19 et 329 82.18s valid=True
+[prop] n=30 f=3 p=0 seed=42 | bins 11 et 120 2.84s valid=True
+[prop] n=30 f=3 p=0 seed=43 | bins 11 et 117 2.79s valid=True
