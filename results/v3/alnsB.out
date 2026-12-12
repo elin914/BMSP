@@ -19,3 +19,12 @@
 [alns_cp] n=120 f=6 p=1 seed=42 | bins 41 et 766 415.34s valid=True
 [alns_cp] n=120 f=6 p=1 seed=43 | bins 41 et 743 441.01s valid=True
 [alns_cp] n=120 f=6 p=1 seed=44 | bins 41 et 742 418.29s valid=True
+[alns_cp] n=120 f=6 p=2 seed=42 | bins 45 et 1087 457.09s valid=True
+[alns_cp] n=120 f=6 p=2 seed=43 | bins 45 et 1087 501.36s valid=True
+[alns_cp] n=120 f=6 p=2 seed=44 | bins 45 et 1063 463.98s valid=True
+[alns_cp] n=120 f=6 p=3 seed=42 | bins 42 et 1239 462.18s valid=True
+[alns_cp] n=120 f=6 p=3 seed=43 | bins 42 et 1161 446.63s valid=True
+[alns_cp] n=120 f=6 p=3 seed=44 | bins 42 et 1171 493.34s valid=True
+[alns_cp] n=120 f=6 p=4 seed=42 | bins 37 et 1390 452.42s valid=True
+[alns_cp] n=120 f=6 p=4 seed=43 | bins 37 et 1377 459.78s valid=True
+[alns_cp] n=120 f=6 p=4 seed=44 | bins 37 et 1321 436.75s valid=True
