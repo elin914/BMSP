@@ -1,0 +1,5 @@
+[alns_cp] n=30 f=3 p=0 seed=42 | bins 11 et 121 4.83s valid=True
+[alns_cp] n=30 f=3 p=0 seed=43 | bins 11 et 121 4.55s valid=True
+[alns_cp] n=30 f=3 p=0 seed=44 | bins 11 et 121 4.66s valid=True
+[alns_cp] n=30 f=3 p=1 seed=42 | bins 10 et 35 3.56s valid=True
+[alns_cp] n=30 f=3 p=1 seed=43 | bins 10 et 35 3.65s valid=True
