@@ -13,7 +13,7 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'drafts', 'figures')
-SERIES = ['#257de0', '#f47230', '#00b894']   # 범주형 1~3번 (검증된 순서)
+SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600']   # 범주형 1~4번 (검증된 순서)
 TEXT, MUTED, GRID = '#191919', '#666666', '#e5e5e5'
 
 plt.rcParams.update({'font.size': 9, 'axes.edgecolor': MUTED, 'axes.labelcolor': TEXT, 'xtick.color': MUTED,
@@ -30,34 +30,42 @@ def _style(ax):
     ax.set_axisbelow(True)
 
 
-def fig_exp1(path, out):
-    """실험 1: 1단계 평가 방식별 E/T RPD (인스턴스별 최고해 기준, 배치 수가 같은 실행)"""
-    d = pd.read_csv(path, encoding='utf-8-sig')
-    d = d[d['et'].notna()]
+def fig_exp1(parts, out):
+    """실험 1: 1단계 평가 방식별 E/T RPD (인스턴스별 최고해 기준, 배치 수가 같은 실행).
+    parts = [(csv 경로, {원래 방법 이름: 그림 이름})]"""
+    frames = []
+    for path, rename in parts:
+        x = pd.read_csv(path, encoding='utf-8-sig')
+        x = x[x['method'].isin(rename) & x['et'].notna()].copy()
+        x['method'] = x['method'].map(rename)
+        frames.append(x)
+    d = pd.concat(frames, ignore_index=True)
     key = ['n', 'f', 'problem']
     d['score'] = d['bins'] * 10 ** 6 + d['et']
     best = d.loc[d.groupby(key)['score'].idxmin(), key + ['bins', 'et']].rename(columns={'bins': 'bb', 'et': 'be'})
     d = d.merge(best, on=key)
     d = d[d['bins'] == d['bb']]
     d['rpd'] = (d['et'] - d['be']) / d['be'].clip(lower=1) * 100
-    methods = [('prop', 'RCBS (proposed)'), ('sur_relaxed', 'Relaxed (no capacity/loading)'),
-               ('sur_due_dev', 'Due-date dispersion')]
+    labels = {'mix': 'Mid-point of RCBS and bound (proposed)', 'rcbs': 'RCBS schedule',
+              'relaxed': 'Relaxed bound', 'due_dev': 'Due-date dispersion'}
+    methods = [m for m in labels if m in set(d.method)]
     sizes = sorted(d.groupby(['n', 'f']).groups)
-    fig, ax = plt.subplots(figsize=(6.4, 3.0))
-    width = 0.26
+    fig, ax = plt.subplots(figsize=(6.8, 3.0))
+    width = 0.8 / len(methods)
     x = np.arange(len(sizes))
-    for i, (m, label) in enumerate(methods):
+    for i, m in enumerate(methods):
         vals = [d[(d.n == n) & (d.f == f) & (d.method == m)]['rpd'].mean() for n, f in sizes]
-        bars = ax.bar(x + (i - 1) * width, vals, width, color=SERIES[i], label=label, edgecolor='white', lw=1)
+        bars = ax.bar(x + (i - (len(methods) - 1) / 2) * width, vals, width, color=SERIES[i], label=labels[m],
+                      edgecolor='white', lw=1)
         for b, v in zip(bars, vals):
             if not np.isnan(v):
                 ax.text(b.get_x() + b.get_width() / 2, v + 0.3, f'{v:.1f}', ha='center', va='bottom',
-                        fontsize=7, color=TEXT)
+                        fontsize=6.5, color=TEXT)
     ax.set_xticks(x, [f'{n}×{f}' for n, f in sizes])
     ax.set_xlabel('Instance size (jobs × families)')
     ax.set_ylabel('E/T RPD to best known (%)')
     _style(ax)
-    ax.legend(frameon=False, fontsize=7.5, ncol=3, loc='upper left', bbox_to_anchor=(0, 1.15))
+    ax.legend(frameon=False, fontsize=7.5, ncol=2, loc='upper left', bbox_to_anchor=(0, 1.22))
     fig.savefig(out, dpi=220, bbox_inches='tight')
     plt.close(fig)
 
@@ -74,7 +82,7 @@ def fig_cp_rank(path, out):
         if v:
             ax.text(k, v + 0.15, str(v), ha='center', va='bottom', fontsize=7, color=TEXT)
     ax.set_xticks(counts.index)
-    ax.set_xlabel('RCBS rank of the grouping that is best after CP')
+    ax.set_xlabel('First-stage rank of the grouping that is best after CP')
     ax.set_ylabel('Runs')
     _style(ax)
     fig.savefig(out, dpi=220, bbox_inches='tight')
@@ -110,9 +118,15 @@ def fig_cp_split(path, out):
 def fig_cp_gain(paths, out):
     """같은 묶음에서 RCBS 일정 대비 CP 일정의 E/T 감소율 (제안 방법, 크기별 평균)"""
     d = pd.concat([pd.read_csv(p, encoding='utf-8-sig') for p in paths], ignore_index=True)
-    d = d[(d['method'] == 'prop') & d['et'].notna() & d['P1_fitness'].notna()]
-    d = d.drop_duplicates(['n', 'f', 'problem', 'seed'])  # exp1과 exp3에 같은 실행이 있으면 한 번만
-    d['gain'] = (d['P1_fitness'] - d['et']) / d['P1_fitness'] * 100
+    if 'rcbs_best' in d:
+        # 실험 2 파일: 1단계 최고 묶음의 RCBS 일정 vs 같은 묶음의 CP 10초 (평가 방식과 무관하게 같은 정의)
+        d = d.drop_duplicates(['n', 'f', 'problem', 'seed'])
+        d['gain'] = (d['rcbs_best'] - d['k1']) / d['rcbs_best'] * 100
+    else:
+        # rcbs 평가 실행: P1_fitness = 선택된 묶음의 RCBS E/T
+        d = d[(d['method'] == 'prop') & d['et'].notna() & d['P1_fitness'].notna()]
+        d = d.drop_duplicates(['n', 'f', 'problem', 'seed'])  # exp1과 exp3에 같은 실행이 있으면 한 번만
+        d['gain'] = (d['P1_fitness'] - d['et']) / d['P1_fitness'] * 100
     g = d.groupby(['n', 'f'])['gain'].mean()
     fig, ax = plt.subplots(figsize=(4.6, 2.6))
     x = np.arange(len(g))
@@ -127,27 +141,39 @@ def fig_cp_gain(paths, out):
     plt.close(fig)
 
 
+def _first(*paths):
+    for p in paths:
+        if p and os.path.exists(os.path.join(ROOT, p)):
+            return os.path.join(ROOT, p)
+    return None
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     made = []
-    exp1 = os.path.join(ROOT, 'results/v2/exp1.csv')
-    if os.path.exists(exp1):
-        fig_exp1(exp1, os.path.join(OUT, 'fig_exp1_rpd.png'))
+    exp1_v2 = _first('results/v2/exp1.csv')
+    exp1_v3 = _first('results/v3/exp1_mix.csv')
+    parts = []
+    if exp1_v3:
+        parts.append((exp1_v3, {'prop': 'mix'}))
+    if exp1_v2:
+        parts.append((exp1_v2, {'prop': 'rcbs', 'sur_relaxed': 'relaxed', 'sur_due_dev': 'due_dev'}))
+    if parts:
+        fig_exp1(parts, os.path.join(OUT, 'fig_exp1_rpd.png'))
         made.append('fig_exp1_rpd.png')
-    exp2 = os.path.join(ROOT, 'results/v2/exp2_cp.csv')
-    if os.path.exists(exp2):
+    exp2 = _first('results/v3/exp2_cp.csv', 'results/v2/exp2_cp.csv')
+    if exp2:
         fig_cp_split(exp2, os.path.join(OUT, 'fig_cp_split.png'))
-        made.append('fig_cp_split.png')
-    cand = os.path.join(ROOT, 'results/v2/exp2_cp_candidates.csv')
-    if not os.path.exists(cand):
-        cand = _latest('results/v2_pilots/cp_candidates_2*.csv')
+        made.append(f'fig_cp_split.png ({os.path.relpath(exp2, ROOT)})')
+    cand = _first('results/v3/exp2_cp_candidates.csv', 'results/v2/exp2_cp_candidates.csv')
     if cand:
         fig_cp_rank(cand, os.path.join(OUT, 'fig_cp_rank.png'))
-        made.append('fig_cp_rank.png')
-    exps = [p for p in (exp1, os.path.join(ROOT, 'results/v2/exp3.csv')) if os.path.exists(p)]
+        made.append(f'fig_cp_rank.png ({os.path.relpath(cand, ROOT)})')
+    exp2_v3 = _first('results/v3/exp2_cp.csv')
+    exps = [exp2_v3] if exp2_v3 else [p for p in (exp1_v2, _first('results/v2/exp3.csv')) if p]
     if exps:
         fig_cp_gain(exps, os.path.join(OUT, 'fig_cp_gain.png'))
-        made.append('fig_cp_gain.png')
+        made.append('fig_cp_gain.png (' + ', '.join(os.path.relpath(p, ROOT) for p in exps) + ')')
     print('그림:', made)
 
 

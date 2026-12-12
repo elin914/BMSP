@@ -92,8 +92,8 @@ def main():
         read('results/v3/alns_a.csv'), read('results/v3/alns_b.csv'),
         read('results/v2/exp3.csv', ['edd_cp', 'sst_cp', 'la_cp']),
         read('results/v2/ext_batc.csv'),
-        read('results/v2/ext.csv', ['cpsat120'])])
-    order = ['prop_top5', 'prop', 'gaga', 'sima_cp', 'tabu_cp', 'sima_eq', 'tabu_eq', 'alns_cp', 'cpsat120',
+        read('results/v2/ext.csv', ['cpsat120']), read('results/v3/timematch.csv')])
+    order = ['prop_top5', 'prop_t120', 'prop', 'gaga', 'sima_cp', 'tabu_cp', 'sima_eq', 'tabu_eq', 'alns_cp', 'cpsat120',
              'batc_cp', 'batc_x', 'batc', 'la_cp', 'edd_cp', 'sst_cp']
     if e3 is not None:
         d = add_metrics(e3)
