@@ -1,233 +1,314 @@
 # External baselines: what we can re-implement
 
-Compiled 2026-12-12. Purpose: choose one or more published algorithms to re-implement as an external baseline for our problem, and record the method detail available for each.
+Compiled 2026-12-12. Updated the same day after network access was opened.
 
-## 0. Access status: read this first
+Purpose: choose one or more published algorithms to re-implement as an external baseline, record the method detail for each, and check our BATC baseline (`model/baselines.py`) against the published formulas.
 
-**No full text was read in this session.** The reason is the session's network, not the publishers. This cloud session's network allowlist is empty (only package registries are reachable). WebFetch failed at DNS resolution (`getaddrinfo ENOTFOUND`) for `api.openalex.org` and `www.econbiz.de`. The harness then said not to try further sites until the hosts are allowed. So the "publishers refuse automated fetching" seen earlier was most likely this same network block.
+Markers used below:
 
-Everything below comes from two sources:
+- **[READ]** = I read it in a full text, with the URL given.
+- **[ABSTRACT]** = only the abstract was read, with the source given.
+- **[INFERRED]** = my reading or assumption, not stated in a source.
 
-- **(S)** WebSearch result summaries. The search tool reads the pages and returns short summaries or quotes. These are abstract-level at best, and I name the page each one came from.
-- **(K)** My own knowledge of the standard literature. I mark it **(K, not verified this session)**. It must be checked against the paper before anything is published.
+## 0. What could be read
 
-Many of the papers or close substitutes have **open copies that are blocked here only by the network**. To read them, these hosts need to be allowed in the environment's network settings:
+All downloads were made with curl and are saved in `/tmp/claude-0/s/064723895396/scratchpad/papers/`. They are outside the repository.
 
-| Host | What it would give us |
-|---|---|
-| `web.ntnu.edu.tw` | Chiang, Cheng, Fu (2010) C&OR, unedited manuscript PDF (`/~tcchiang/publications/Chiang%20et%20al.%20(COR10)-unedited.pdf`). It restates the BATC rules and is the best open source for verifying the formulas in Section 3. |
-| `keep.lib.asu.edu`, `core.ac.uk` | Tewari (ASU thesis): ATC/BATC with time-window decomposition, incompatible families, unequal ready times. Same text at `core.ac.uk/download/pdf/79564307.pdf`. |
-| `www.academia.edu` | A copy of Mönch, Balasubramanian, Fowler, Pfund (2005) (`/45240797/...`). It may need a login, so it may still be unusable. |
-| `opus.bibliothek.uni-augsburg.de` | Recent open Augsburg C&OR/thesis PDFs on parallel batching with families. |
-| `papers.ssrn.com` | Gai & Zhou (2026) working paper 6736045. Download may be blocked by bot protection even when allowed. |
-| `ira.lib.polyu.edu.hk` | Open PDF of the 2026 Annals of OR LBBD paper on AM scheduling with unrelated parallel machines (Section 6). |
-| `ojs.aaai.org`, `repository.tudelft.nl` | Horn, Demirović, Yorke-Smith (2023) ICAPS papers (open). |
-| `iris.univpm.it`, `eprints.soton.ac.uk` | Arbib et al. (2021) preprint; possibly Bennell, Lee, Potts (2013). |
-| `arxiv.org`, `export.arxiv.org` | Polyakovskiy et al. (2017) JIT 2D batch scheduling (arXiv 1703.07290); Elidrissi et al. (arXiv 2306.16669); BRKGA review (arXiv 2312.00961). |
-| `api.openalex.org`, `api.unpaywall.org`, `api.semanticscholar.org` | Open-access PDF locations for any DOI. |
+The WebFetch tool still failed at DNS for every host. ScienceDirect returned HTTP 403. A Cloudflare or bot-check page blocked SSRN, core.ac.uk, academia.edu, ojs.aaai.org and NUS ScholarBank (403). I did not try to get around those checks.
 
-The search summaries did not surface an open version of Hu et al. (2024), Zhang, Shan, Zeng (2023) or Gai & Zhou (2026) beyond the SSRN page. For those three, institutional access (ScienceDirect, IEEE Xplore) or an email to the authors is the realistic route.
+| Item | Status | Source actually read |
+|---|---|---|
+| BATC-II formula, time-window procedure, parameter settings | **[READ]** in four open papers that restate Mönch et al. (2005). The 2005 paper itself is closed (OpenAlex and Semantic Scholar: closed). | Chiang, Cheng, Fu (2010) C&OR accepted manuscript: `https://web.ntnu.edu.tw/~tcchiang/publications/Chiang%20et%20al.%20(COR10)-unedited.pdf`. Mönch & Habenicht (2003) WSC: `https://www.informs-sim.org/wsc03papers/167.pdf`. Sobeyko & Mönch (2011) WSC: `https://www.informs-sim.org/wsc11papers/180.pdf`. Tan, Mönch, Fowler (2014) WSC: `https://informs-sim.org/wsc14papers/includes/files/222.pdf` |
+| Mönch, Zimmermann, Otto (2006) EAAI; Balasubramanian et al. (2004) IJPR | Not read (closed; no open copy found) | — |
+| Tewari (ASU thesis) | Not read. The ASU file URL now returns 404; the core.ac.uk copy is behind Cloudflare. | — |
+| Hu, Che, Ng, Deng (2024) C&OR 162, 106474 | **Not read.** Closed (OpenAlex, Semantic Scholar). No preprint, thesis or code found on arXiv, GitHub, OpenAlex or Semantic Scholar. ScienceDirect returned 403. | Only metadata. Authors per OpenAlex: Hu (Zhejiang Univ. of Technology), Che and Ng (NUS), Deng (Xiamen Univ.). |
+| Predecessors by the same group | [ABSTRACT], via Semantic Scholar API | Che, Hu, Zhang, Lim (2021) C&OR 130, 105245; Hu, Che, Zhang (2022) C&OR 144, 105847 |
+| Zeng & Zhang (2022) IEEE T-Rel 71(1), DOI 10.1109/TR.2021.3128167 | [ABSTRACT], via OpenAlex. Full text closed. | `https://api.openalex.org/works/doi:10.1109/TR.2021.3128167` |
+| Gai & Zhou (2026) SSRN 6736045 | [ABSTRACT] (full abstract), via Crossref. SSRN pages are behind Cloudflare, so neither the abstract page nor the PDF could be fetched. | `https://api.crossref.org/works/10.2139/ssrn.6736045` |
+| Zhang, Shan, Zeng (2023) IEEE T-Rel 72(3), DOI 10.1109/TR.2022.3201333 | [ABSTRACT] (full abstract), via OpenAlex. Closed; no open copy found. | `https://api.openalex.org/works/doi:10.1109/TR.2022.3201333` |
+| Horn, Demirović, Yorke-Smith (2023) ICAPS 33, 171–179 | **[READ] full text**, TU Delft green-OA copy | `https://repository.tudelft.nl/file/File_90afec03-6996-41a4-88a4-31485dc2d915` |
 
-## 1. Summary table
+## 1. Recommendation in brief
 
-The "#" column follows the priority order of the request. Sections 2–6 cover Hu et al., ATC/BATC, Zhang et al., Gai & Zhou, and newer work, in that order.
+1. **Primary external baseline: time-window dispatching with the BATC-II batch index (Mönch et al. 2005 line).** The formulas are now verified from four open sources (Section 2).
+   - Our `model/baselines.py` has the **ready-time term with the wrong sign**.
+   - It also forms only one greedy batch per family, where the literature enumerates candidate batches.
+   - Both need fixing before we can call it BATC-II (Section 3).
+2. **Hu et al. (2024) ALNS:** still not re-implementable. No text, preprint or code exists in open sources. Ask the authors, or use library access.
+3. **Gai & Zhou (2026):** the abstract now confirms a MILP, a combinatorial Benders decomposition, and the PET heuristic, but gives no algorithmic detail. Not re-implementable.
+4. **Zhang, Shan, Zeng (2023):** abstract only. We cannot verify our OBRKGA against theirs; library access is needed.
+5. **Horn et al. (2023):** full text read. It is the closest published work on objective structure (number of batches plus makespan, families, time windows, 2D packing, parallel machines), but it is an exact method on small instances. Use it for positioning, not as a baseline (Section 7).
 
-| # | Paper | Access status | Re-implementable from what we have? | Effort if implemented | Recommendation |
-|---|---|---|---|---|---|
-| 1 | Hu, Che, Ng, Deng (2024) C&OR 162, 106474 | Abstract only (S). Pages summarised: sciencedirect.com/science/article/abs/pii/S0305054823003386; bohrium.dp.tech and aminer.org records. | No. Operators, weights, acceptance and parameters are unknown. | 2–3 weeks once the full text is in hand. | Closest problem. Get the full text (library or authors) first. Do not ship an "ALNS of Hu et al." built from guesses. |
-| 2 | Gai & Zhou (2026) SSRN 6736045 | Abstract only (S). Page summarised: papers.ssrn.com/sol3/papers.cfm?abstract_id=6736045. | No. Neither PET nor the Benders scheme is described in the abstract. | 3–6 weeks (Benders), about 1 week (PET), once read. | Not now. It is unreviewed, unread, and set on a different machine environment. |
-| 3 | Mönch, Balasubramanian, Fowler, Pfund (2005) C&OR 32(11) 2731–2750; Mönch, Zimmermann, Otto (2006) EAAI 19(3); Balasubramanian et al. (2004) IJPR 42(8) 1621–1638 | Abstract/snippets only (S). Formulas from (K, not verified this session). | **Yes.** The ATC / BATC-II time-window rule is short and standard. | 2–4 days with our packer and evaluator. | **Recommended primary external baseline.** Verify formulas against an open copy before submission. |
-| 4 | Zhang, Shan, Zeng (2023) IEEE T-Rel 72(3) 1265–1275, DOI 10.1109/TR.2022.3201333 | Abstract only (S). Pages summarised: ieeexplore.ieee.org/document/9894108; ResearchGate record 363628950; BRKGA review arXiv 2312.00961. | Partly. We already implement OBRKGA in this spirit. Their exact settings are unknown. | Already done; checking fidelity needs the full text. | Keep as our internal ancestor/ablation, not as an external baseline. Check details via IEEE access. |
-| 5 | Newer or adjacent work (Section 6) | Abstracts only (S) | Mostly exact methods (LBBD/MILP) or single-machine settings | Varies | Nothing closer than Hu et al. found. None is a better baseline than #3. |
+## 2. BATC-II and the time-window procedure, as published [READ]
 
-## 2. Hu, Che, Ng, Deng (2024), C&OR 162, 106474
+**Sources.** All four quote Mönch, Balasubramanian, Fowler, Pfund (2005), C&OR 32, 2731–2750, which I could not read:
 
-**Access.** Abstract only, from search summaries of the ScienceDirect abstract page (`https://www.sciencedirect.com/science/article/abs/pii/S0305054823003386`) and the aminer/bohrium index records. The bohrium record wrongly attaches arXiv id 1703.07290, which is Polyakovskiy et al.'s paper. No open copy (arXiv, SSRN, NUS ScholarBank, thesis) was found by search.
+- Chiang, Cheng, Fu (2010), Section 4.7, eqs. (2)–(3). This is the accepted manuscript at web.ntnu.edu.tw.
+- Sobeyko & Mönch (2011), Section 3.1, eqs. (2)–(3).
+- Tan, Mönch, Fowler (2014), Section 3.2, eqs. (16)–(17).
+- Mönch & Habenicht (2003), Sections 3.1–3.2, eqs. (2)–(5). This is the earlier dynamic version from Mönch's group.
 
-**What the abstract-level sources say (S):**
+### 2.1 Procedure (verbatim steps, Sobeyko & Mönch 2011, Section 3.1; same in Tan et al. 2014)
 
-- Unrelated parallel batch processing machines. Jobs have non-identical 2D sizes (width, height), unequal release dates and due dates. "Time requirements" means release and due dates.
-- Machine capacity is a 2D rectangle. Jobs may not overlap or stack. Rotation is reported in our earlier matrix as allowed (snippet). I did not re-confirm it this session.
-- Processing times are machine-specific (unrelated machines). The ScienceDirect page states the objective is **total tardiness**. The problem is noted as NP-hard.
-- A MILP model is given for small instances.
-- An ALNS heuristic with **eleven removal and seven insertion operators** is used for large instances.
-- Two packing patterns are compared: **Skyline** and **Open Space**.
-- Experiments cover **48 instance categories**. They compare the two packing patterns and test ALNS performance.
-- Job families are not mentioned in any source seen, so they are probably absent (inferred).
-- The paper builds on the same group's ALNS work:
-  - Che, Hu, Zhang, Lim (2021) C&OR 130, 105245: unrelated AM machines, 2D packing, release times, orientation selection, ALNS, **skyline packing pattern** (S).
-  - Hu, Che, Zhang (2022) C&OR 144, 105847: unrelated AM machines, 2D packing, unequal release times, "several destroy and repair operators designed on the characteristics of the AM scheduling problem", three dataset types with different release-time ranges (S).
+1. "When the single machine becomes available at time t, only jobs with ready times smaller than t + Δt are considered. We use the set J̃_f(t) := {j | r_j ≤ t + Δt, s(j) = f} for each family … We sequence all jobs within J̃_f(t) with respect to the ATC dispatching rule in non-increasing order."
+2. "Then, we consider only the first thresh jobs from the sorted list to form batches. The resulting set is called Ĵ_f(t)."
+3. "Consider all batches formed by jobs of the set Ĵ_f(t). Each of these potential batches is assessed using the BATC-II batching rule (Mönch et al. 2005)."
+4. "The batch with the largest BATC-II index is chosen among the different families."
+5. "The time t' ≤ t + Δt of the next event is calculated, i.e., a machine becomes available or a new job has arrived. Go to Step 1 when there are still jobs not sequenced, otherwise Stop."
 
-**Not available (needed to re-implement):** the operator definitions, adaptive weight update (segment length, scores, reaction factor), acceptance criterion, stopping rule, parameter values, the exact Skyline and Open Space procedures, the initial solution, instance generator ranges, and the MILP.
+Chiang et al. (2010) describe the same procedure for parallel machines: "each time when a machine becomes available at time t …". They write "All possible combinations (batches) of these jobs are then formed and are assigned priority indices by Mönch et al.' proposed BATC-II rule … the best batch (with the largest BATC-II index) is scheduled onto the machine."
 
-**What we can say generically (K, not from this paper).** In the standard Ropke and Pisinger (2006) ALNS:
+### 2.2 Batch index BATC-II (consistent in all three sources)
 
-- Operator weights are updated per segment from scores σ1 > σ2 > σ3 (new global best, improving, accepted) with a reaction factor.
-- Acceptance is usually simulated-annealing.
-- Removal operators are typically random, worst-cost, related (Shaw), and route/machine/batch removal. Insertion operators are greedy and k-regret.
+Chiang et al. (2010), eq. (3), read from the rendered page:
 
-The Lim group's skyline packing is most likely Wei, Oon, Zhu, Lim (2011, EJOR 215(2)): place each rectangle on the lowest skyline segment, scored by fitness and wasted space. "Open Space" is probably a free-space (maximal-rectangle) representation similar to our EMS. **Both attributions are inferred.** An ALNS built from these generic parts would be our ALNS, not Hu et al.'s.
+I_BATC-II(t) = Σ_{ij∈B_kj} (w_ij / p_j) · exp( −( d_ij − p_j − t + (r_k − t)⁺ )⁺ / (k·p̄) ) · min( |B_kj| / B , 1 )
 
-**Adaptation to our problem (if the full text is obtained):**
+Sobeyko & Mönch (2011), eq. (3), and Tan et al. (2014), eq. (17):
 
-- Identical machines are a special case of unrelated machines, so no change is needed there.
-- Add a family-compatibility check in every insertion operator.
-- Batch processing time becomes the family time p_f instead of a machine- or job-dependent time.
-- Replace total tardiness by the lexicographic objective. For example, scalarise as M·(#batches) + Σ(E+T) with a large M, or compare lexicographically in the acceptance test.
-- Add earliness, which needs idle-time insertion or a timing step.
-- Add the single loading resource: no two batch starts may coincide.
+I_b(t) = Σ_{j∈b} (w_j / p_f) · exp( −( d_j − p_j − t + (r_b − t)⁺ )⁺ / (κ·p̄) ) · |b| / B,
 
-**Effort.** About 2–3 weeks with the full text: 18 operators, two packers (we can substitute our EMS packer and note it), and tuning. It cannot be done faithfully without the text.
+with r_b := max(r_j | j ∈ b). |b| is the number of jobs in b. p̄ is "the average processing time of the remaining jobs".
 
-**Recommendation.** It is the most relevant competitor on problem structure. Ask the authors for the paper, code and instances; the corresponding author is probably T.S.A. Ng at NUS (inferred). If we get them, it is the strongest second baseline. If not, cite it as the closest related work and do not claim to re-implement it.
+**The ready-time delay (r_b − t)⁺ is added to the slack.** A batch that must wait therefore gets more slack and a *smaller* index. Chiang et al. describe Mönch et al.'s best rule as "the rule which adds the machine idle time for waiting future jobs into the slack term in the BATC index".
 
-## 3. Classic dispatching: ATC / BATC with a time window (recommended)
+### 2.3 Job index used to rank jobs within a family
 
-**Access.** Abstracts and snippets only (S). The search summaries confirm the following:
+There are two published forms:
 
-- Mönch et al. (2005) study identical parallel batch machines (diffusion/oxidation) with incompatible families, unequal ready times and total weighted tardiness (TWT).
-- They propose two decomposition approaches:
-  - (i) Form fixed batches, assign the batches to machines with a GA, then sequence each machine.
-  - (ii) Assign jobs to machines with a GA, then form and sequence batches per machine with "variations of a time window heuristic based on a decision theory approach".
-- A later paper cites them for the batching index **BATC-II**, used in a time-window scheme where "the batch with the largest index is chosen among the different families".
-- Instances follow Akturk and Ozdemir, with 3, 4 and 5 machines.
-- Mönch, Zimmermann, Otto (2006) choose the ATC look-ahead parameter with machine learning (neural networks and inductive decision trees).
-- The batch index is discounted by batch "fullness" and reduced when the batch's jobs are not yet ready. This comes from a summary of the Tewari thesis, which applies the same rule.
+- Mönch & Habenicht (2003), eq. (4), the "dynamic" index:
+  I_ij,dyn(t) = (w_ij / p_j) · exp( −( d_ij − p_j − t + (r_ij − t)⁺ )⁺ / (k·p̄) ).
+- Chiang et al. (2010), eq. (2); Sobeyko & Mönch (2011), eq. (2); Tan et al. (2014), eq. (16):
+  I_j(t) = (w_j / p_j) · exp( −( d_j − p_j + (r_j − t) )⁺ / (κ·p̄) ).
+  This is printed identically in all three.
 
-The formulas below are **(K, not verified this session)**. They are the standard forms in this literature. Check them against Chiang et al. (2010, open manuscript on web.ntnu.edu.tw) or the Mönch et al. (2005) paper before reporting.
+The second form has no separate "− t" term. I cannot tell which form the 2005 original uses **[INFERRED: the 2003 form is internally consistent with the BATC-II index, so I recommend it]**. Both forms *add* the job's waiting time to the slack.
 
-**Notation.** At decision time t, family f has common processing time p_f. B is the maximum batch size (number of jobs). w_j is the weight. p̄ is the mean processing time of the remaining jobs. κ is the look-ahead (scaling) parameter. Δt is the time window. x⁺ = max(x, 0).
+For comparison, Mönch & Habenicht (2003) also give:
 
-**Job index (ATC with ready times):**
+- A static ATC, eq. (2): (w/p)·exp(−(d − p − t)⁺/(k·p̄)).
+- An earlier batch index, eq. (5): (w̄_b / p)·exp(−(d_min,b − p − t + (r_b − t)⁺)⁺/(k·p̄))·min(n_b/B, 1).
 
-I_j(t) = (w_j / p_f) · exp( −( d_j − p_f − t + (r_j − t)⁺ )⁺ / (κ · p̄) )
+They note that this rule "does not necessarily form full batches, however, it is sometimes more advantageous to leave a tool idle and wait for an important lot".
 
-**Batch index (BATC-II):**
+### 2.4 Parameter values [READ]
 
-I_bf(t) = (n_bf / B) · Σ_{j∈b} (w_j / p_f) · exp( −( d_j − p_f − t + (r_bf − t)⁺ )⁺ / (κ · p̄) ),
+| Parameter | Value | Source |
+|---|---|---|
+| κ (look-ahead) | 0.5 to 5.0 in steps of 0.5 (10 values); keep the schedule with the smallest TWT | Chiang et al. 2010 ("ten different values of k from 0.5 to 5 in increments of 0.5", following [24] = Mönch et al. 2005); Sobeyko & Mönch 2011; Tan et al. 2014 |
+| Δt, thres | Δt = 8, thres = 10, "identical to … Table 2 and Table 8 in [24]" | Chiang et al. 2010 |
+| Δt, thresh | Δt = 4 and thresh = 15, "because we know from (Mönch et al. 2005) that these settings lead to small TWT values" | Tan et al. 2014 |
+| Δt, thresh | Δt := p̄/4 (p̄ = mean processing time of the instance's jobs), thresh = 15 | Sobeyko & Mönch 2011 |
+| Δt (rule of thumb) | "a certain portion of the average processing time of the waiting lots" | Mönch & Habenicht 2003 |
 
-where r_bf = max_{j∈b} r_j is the batch ready time and n_bf is the number of jobs in batch b. The factor n_bf / B penalises under-filled batches. BATC-I (also K) uses each job's own r_j instead of r_bf.
+In the Mönch et al. instance scale, the mean family processing time is 0.2·2 + 0.2·4 + 0.3·10 + 0.2·16 + 0.1·20 = 9.4. So Δt = 4 to 8 corresponds to about 0.4 to 0.85 p̄ **[INFERRED arithmetic]**.
 
-**Time-window dispatching procedure:**
+### 2.5 Mönch et al. (2005) instance design and benchmark [READ, as restated by Chiang et al. 2010, Table 2, generated "in the same way as in [24]"]
 
-1. When a machine becomes free at time t, let J(t) be the unscheduled jobs with r_j ≤ t + Δt.
-2. For each family f, sort J_f(t) by I_j(t), descending. Form the candidate batch from the first min(B, |J_f(t)|) jobs.
-3. Compute I_bf(t) for each family's candidate. Pick the largest. Start it at max(t, r_bf) on the free machine.
-4. Remove its jobs. Advance t to the next machine-free time and repeat.
+- Families f ∈ {3, 6, 12}; machines m ∈ {3, 4, 5}; jobs n ∈ {180, 240, 300}; B ∈ {4, 8}.
+- Family processing times 2, 4, 10, 16, 20 with probabilities 0.2, 0.2, 0.3, 0.2, 0.1.
+- w_j ~ U(0, 1); r_j ~ U(0, α·Σp_j/(mB)) with α ∈ {0.25, 0.5, 0.75}; d_j − r_j ~ U(0, β·Σp_j/(mB)) with β ∈ {0.25, 0.5, 0.75}.
+- 486 categories × 10 instances = 4860 instances.
 
-**Parameters.** κ and Δt are tuned per instance by grid search and the best result is kept. The exact grid in Mönch et al. (2005) is not verified. A grid commonly used in this line of work is κ ∈ {0.5, 1.0, …, 5.0} (K).
+Chiang et al. also report Mönch et al.'s comparison:
 
-As a fair baseline we would choose our own grid and say so. A suggestion is Δt ∈ {0, 0.25, 0.5, 1, 2} · p̄. The rule runs in milliseconds, so a full grid costs little. The (2006) paper's point is that the best κ varies with the instance. Grid search per instance is the strong version of the baseline.
+- The variant BATC-II_GA-1_BATC-II forms batches with the TWD/BATC-II heuristic, assigns them to machines with a GA, and sequences them with BATC-II.
+- It was second best (89.89%), against GA-2_DTH (91.82%), at about 1/70 of the time (58.37 s vs 4038.15 s).
 
-**Instance generation in the 2005 paper.**
+## 3. Does `model/baselines.py` match? Exact changes needed
 
-- 3, 4 and 5 machines; generated "similar to Akturk and Ozdemir" (S).
-- The family processing times 2/4/10/16/20 with probabilities 0.2/0.2/0.3/0.2/0.1 are commonly used in Mönch's papers (K, not verified).
-- Not needed for us, since the baseline runs on our instances.
+I read `model/baselines.py` (102 lines) and compared it with Section 2.
 
-**Adaptation to our problem.** These adaptations are our design choices, not from the papers.
+| Element | Literature [READ] | Our code | Verdict |
+|---|---|---|---|
+| Ready-time term in the slack | **+ (r − t)⁺**: waiting increases slack, so the index falls | `slack = job.due_date - p - t - max(r_b - t, 0)`: **minus**. Waiting reduces slack and *raises* the index. | **Wrong sign. Must change.** The docstring formula has the same sign error. |
+| Job ranking within a family | ATC with the job's own r_j, same + sign (Section 2.3) | `_atc(j, p, t, j.release_date, …)`: job-ready ATC, but with the minus sign | Structure matches; sign wrong (same fix) |
+| Candidate batches | Top-`thresh` jobs by ATC (10 or 15); **all** batches (subsets) of them are scored; the best over all families and subsets is chosen | One batch per family: greedy EMS packing of **all** window candidates in ATC order | **Differs.** This matters: the literature can pick a smaller batch of ready jobs over a fuller batch that must wait. Ours always includes window jobs that fit, so it often waits. |
+| Fullness factor | \|b\|/B or min(\|b\|/B, 1) | Area utilisation Σ w·h / (W·H) | Acceptable documented adaptation (capacity is 2D, not a job count) |
+| Extra factor exp(−(r_b − t)⁺/(κ2·p̄)) | Not in any source | Present; κ2 = inf disables it | Our extension. With the sign fixed and κ2 = inf, the index equals BATC-II (with area fullness). |
+| κ grid | {0.5, 1.0, …, 5.0}, 10 values | (0.5, 1, 1.5, 2, 3, 4, 5), 7 values | Add 2.5, 3.5, 4.5 |
+| Δt | Δt = 8 or 4 (about 0.4–0.85 p̄), or p̄/4 | (0, 0.5, 1, 2, 4) × p̄ (remaining-job p̄) | Fine as a grid; add 0.25 to cover Sobeyko & Mönch's p̄/4 |
+| thresh | 10 (Chiang, from Mönch 2005) or 15 (Tan; Sobeyko) | None (all window candidates) | Add a `thresh` parameter |
+| Decision epochs | Machine becomes available **or** a new job arrives within the window ("time t' ≤ t + Δt of the next event") | Only machine-free times; the chosen batch is committed immediately, even if it must wait for r_b | Minor difference. The sources do not say whether a waiting batch is re-evaluated at job arrivals [INFERRED]. Optional. |
+| Start time | max(t, r_b) | max(free, r_b), then +1 until the start is unused (loading resource); optional delay to median due − p | Our documented adaptations |
+| Selection over the grid | Smallest TWT | Lexicographic (#batches, ΣE+T) | Consistent adaptation to our objective |
+| Weights, p̄ | w_j; p̄ = mean of remaining jobs | w = 1; p̄ = mean of remaining jobs | Matches |
 
-| Original element | Our adaptation |
-|---|---|
-| Batch of the first B jobs by ATC order | Greedy packing in ATC order into the W×H area with our EMS best-fit packer and 90° rotation. Skip a job that does not fit and continue down the list (first-fit by priority). |
-| Fullness n_bf / B | Area utilisation U_b = Σ_{j∈b} w_j·h_j / (W·H). |
-| p_f per family | Same: family batch time. p̄ is the mean p_f over remaining jobs. |
-| Weights w_j | 1 for all jobs, since our objective is unweighted. |
-| TWT objective (ATC ignores earliness) | Two options. (a) Use the BATC groupings and machine assignment, then re-time them with our CP Optimizer stage. We would report both "BATC" and "BATC + our CP timing", which separates grouping quality from timing. (b) Use an E/T-aware rule such as Ow & Morton's (1989) early/tardy priority. That formula was not read here and must be checked before use. |
-| No server | Start time S_b = earliest time ≥ max(t, r_b) that keeps all batch starts distinct. With a loading duration δ, that means \|S_b − S_b'\| ≥ δ. |
-| No batch-count objective | Optional minimum-utilisation threshold u_min: dispatch an under-filled batch only if no job of that family arrives within Δt, or if waiting would make a job tardy. This is in the spirit of minimum-batch-size and next-arrival rules (Glassey & Weng 1991; Fowler et al.), which were not read here. Report #batches as produced. |
+**Exact changes to make in `model/baselines.py`.** I did not edit the file.
 
-**Optional stronger variant.** Mönch et al.'s decomposition approach (i) keeps the BATC batches and assigns them to machines with a GA, then sequences them. This adds about one week. The plain time-window BATC is usually reported as the reference heuristic in this line of work, so it is enough as a baseline.
+1. In `_atc`, flip the sign:
+   - Now: `slack = job.due_date - p - t - max(r_b - t, 0)`.
+   - Should be: `slack = job.due_date - p - t + max(r_b - t, 0)`.
 
-**Effort.** 2–4 days, reusing our packer, instance reader, evaluator and CP stage. Add 1 day for the κ/Δt grid and experiment scripts.
+   This one function serves both the within-family ranking (r = r_j; the Mönch & Habenicht 2003 eq. (4) form) and the batch index (r = r_b; BATC-II).
+2. Replace "one greedy batch per family" with literature-style candidates:
+   - Rank the family's window jobs by ATC and keep the first `thresh` of them.
+   - Enumerate subsets of those jobs. Keep the ones our EMS packer can place in one W×H area.
+   - Score each subset with the BATC-II index (area fullness).
+   - Take the maximum over all families and subsets.
 
-**Recommendation. Implement this as the primary external baseline.** It is published and well known in batch scheduling. It handles families, release dates, due dates and parallel batch machines natively. It needs only short formulas. Reviewers will recognise it. Its weakness on our objectives (no earliness, no explicit batch minimisation) is part of what our method addresses.
+   Practical notes:
+   - Packing feasibility is (close to) monotone, so skip supersets of an infeasible subset, and memoise packings.
+   - If full enumeration is too slow inside the parameter grid, use thresh ≈ 8. As a fallback, score only the "prefix" batches: greedy packing of the top-1, top-2, …, top-thresh jobs. If we use the fallback, say so in the paper.
+3. Set `KAPPA1 = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)`.
+4. Add a `THRESH` grid. Suggested: (10, 15), or 8 if runtime forces it.
+5. Add 0.25 to `LOOKAHEAD`, giving (0, 0.25, 0.5, 1, 2, 4).
+6. Fix the docstring formula (+ sign). Remove or qualify the claim that κ2 = inf gives the standard BATC-II form: it holds only after changes 1 and 2.
+7. For the paper, report two variants separately:
+   - "BATC-II (literature form)": κ2 = inf, no delay, with the loading-resource and area adaptations.
+   - "BATC-II + our extensions": κ2 grid and the E/T delay.
 
-## 4. Zhang, Shan, Zeng (2023), IEEE T-Rel 72(3), 1265–1275
+   This keeps the published rule distinguishable from our additions.
+8. Optional: re-run the decision at job-arrival events within the window. The sources describe this, but do not say whether an already-selected waiting batch is revised.
 
-**Access.** Abstract only (S). Pages summarised: IEEE Xplore document 9894108, ResearchGate record 363628950, and the BRKGA review (Londe et al., arXiv 2312.00961; EJOR 321(1), 2025). DOI is 10.1109/TR.2022.3201333. It was online in 2022; 72(3) is the 2023 issue.
+## 4. Hu, Che, Ng, Deng (2024), C&OR 162, 106474
 
-**What the sources say (S):**
+**Access.** Not read.
 
-- Parallel batch processing machines; 2D rectangular packing constraints; MILP minimising makespan.
-- An improved BRKGA ("OBRKGA") for job-machine assignment and job sequencing.
-- The initial population comes from orthogonal experimental design, "to spread the initial search across the solution space".
-- A best-fit-based bin-packing heuristic places the jobs.
-- Two benchmark sets are used (ResearchGate record).
-- The BRKGA review says the orthogonal initialisation improved convergence and gave more robust and stable results than several alternatives.
-- Rotation, the identical/unrelated machine type, chromosome length and decoder details, and parameter values (population size, elite and mutant fractions, ρ_e, stopping rule) are **not available**.
+- OpenAlex and Semantic Scholar mark it closed, and ScienceDirect returned 403.
+- arXiv, GitHub and OpenAlex searches found no preprint, thesis or code.
+- NUS ScholarBank returned 403, so a thesis there could not be checked.
+- Related open items by the first author exist only on SSRN, which is blocked by Cloudflare here:
+  - SSRN 4673689: Hu, Zou, Ng, Lu (2023), unrelated parallel AM machines with irregular 2D packing.
+  - SSRN 4714938: Wu, He, Hu, Li, Shi, "Learning to solve single-batch-processing machine scheduling problem with two-dimensional packing constraints", C&OR (2026) 107549.
 
-**General background (K, not from this paper).** Orthogonal-design initialisation follows Leung and Wang (2001):
+**What is known (from earlier search summaries of the ScienceDirect abstract page; not re-read):**
 
-- Quantise each gene's range [0, 1) into Q levels.
-- Take an orthogonal array L_M(Q^K) with K columns, grouping genes into K factors when the chromosome is longer than K.
-- Use its M rows as M initial chromosomes, then fill the rest of the population randomly if needed.
+- Unrelated parallel batch machines; 2D job sizes; release and due dates; total tardiness objective.
+- A MILP.
+- ALNS with 11 removal and 7 insertion operators.
+- Skyline vs Open Space packing; 48 instance categories.
 
-The same group's single-machine precursor is Zeng and Zhang (2022), IEEE T-Rel 71(1), 139–148: ALNS for single-machine batch processing with 2D rectangular bin packing. Its index terms include release times and total weighted tardiness (S). Li and Zhang (2018), IJPE 196, is the single-machine BRKGA origin.
+**Same-group predecessors [ABSTRACT, Semantic Scholar API]:**
 
-**What we cannot check.** We cannot verify that our OBRKGA matches theirs in the orthogonal array used, the decoder (sequence then best-fit, machine selection rule) or the parameters.
+- Che, Hu, Zhang, Lim (2021), C&OR 130, 105245:
+  - Unrelated parallel batch machines in AM; part orientation selection; makespan; MILP.
+  - **Simulated annealing** "with designed packing strategies based on the skyline representation", a Trie data structure for speed, and four post-optimisation methods.
+- Hu, Che, Zhang (2022), C&OR 144, 105847:
+  - Unrelated parallel AM machines, 2D packing, unequal release times, multiple orientations; makespan; MILP.
+  - **ALNS with the skyline packing pattern**; "several destroy and repair operators designed based on the characteristics of the AM scheduling problem".
+  - Three dataset types with different release-time ranges.
 
-**Recommendation.** Treat it as the methodological ancestor and as an internal ablation (RKGA vs BRKGA vs OBRKGA), not as an external baseline. Before submission, read it via IEEE institutional access. Then either state that we follow it, or list the differences.
+Search summaries earlier in the day had swapped the methods of these two papers; the API abstracts above are authoritative.
+
+**Zeng & Zhang (2022)**, IEEE T-Rel 71(1) 139–148 [ABSTRACT, OpenAlex]:
+
+- Single batch machine with 2D rectangular packing.
+- Multiobjective MILP: total weighted waiting time and resource utilisation.
+- ALNS with "three kinds of destroy operators and repair operators".
+- Experiments on lockage (ship-lock) scheduling. It found optimal solutions in most cases with ≤ 30 items and beat GA, SA and two VND variants up to 50 items.
+- Operator details are not in the abstract.
+
+**Recommendation.** Unchanged. It is the closest competitor on problem structure, but it cannot be re-implemented faithfully. Ask the authors for the paper, code and instances. OpenAlex lists Ng (NUS) as a coauthor; the corresponding author is not known.
 
 ## 5. Gai & Zhou (2026), SSRN working paper 6736045
 
-**Access.** Abstract only (S), from a search summary of `https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6736045`. Posted around May 2026, judging by the search result's age.
+**Access.** Full abstract read via Crossref [ABSTRACT]. The SSRN abstract page and PDF are behind Cloudflare here.
 
-**What the abstract says (S):**
+**Abstract content:**
 
-- Non-identical parallel machines in metal powder additive manufacturing (AM), with 2D packing constraints.
-- Objective: minimise total earliness and tardiness penalties. Parts in a batch share one completion time, "which inevitably leads to earliness or tardiness penalties".
-- "An effective exact and heuristic solution framework". Keywords include Benders decomposition, so the exact part is Benders-based (probably logic-based or combinatorial; inferred).
-- A **penalty-based earliness/tardiness heuristic (PET)** for large-scale problems.
-- Whether "non-identical" means uniform or unrelated machines is unknown. Release dates, rotation and instance generation are unknown.
+- Metal powder AM (laser powder bed fusion), batch mode. "Parts in the same batch share an identical completion time, inevitably leading to earliness or tardiness penalties."
+- Non-identical parallel machines with 2D packing constraints; minimise total earliness and tardiness penalties.
+- A MILP.
+- A **combinatorial Benders decomposition "that separates assignment and batching decisions from packing feasibility checks"**.
+- A **penalty-based earliness/tardiness heuristic (PET)** for large problems, which "scales efficiently to hundreds of parts with competitive performance".
+- Benders beats direct MILP in quality and CPU time.
 
-**Re-implementation.** Not possible from the abstract.
+**Not available.** The PET steps, the Benders master and cuts, the machine type (uniform or unrelated), release dates, rotation, and instance generation.
 
-**Adaptation if read.**
+**Recommendation.** Cite it as the closest work on objective. Do not re-implement it.
 
-- The Benders master would assign jobs to batches and machines with family and server constraints.
-- The subproblems would check 2D packing feasibility (our EMS packer or a CP packing model) and do E/T timing.
-- This matches our CP stage conceptually, but it is an exact method and will not scale to our larger instances.
+## 6. Zhang, Shan, Zeng (2023), IEEE T-Rel 72(3) 1265–1275
 
-**Effort.** PET is perhaps about 1 week once read. Benders is 3–6 weeks.
+**Access.** Full abstract read via OpenAlex [ABSTRACT]. Closed; no open copy, thesis or code found.
 
-**Recommendation.** Do not use it as a baseline now: it is an unreviewed preprint, unread, and set in a different machine environment. Cite it as the closest work on objective, and re-check for a journal version before submission.
+**Abstract content:**
 
-## 6. Other 2023–2026 work found (item 5)
+- Problem "PBS-2D"; a MILP minimising makespan.
+- The problem is split into three subproblems: job-machine assignment, 2D job placement, and job sequence optimisation.
+- OBRKGA handles assignment and sequencing. It "generates the initial population based on the idea of orthogonal experimental design, so that the whole solution space can be scanned evenly".
+- "A bin packing algorithm based on best fit" handles placement.
+- OBRKGA beat BRKGA, moth-flame, PSO, gravity search and the MILP on random instances.
 
-No paper found combines 2D packing, parallel batch machines, families, a due-date objective (especially E/T) and a common loading server. The closest new or adjacent items:
+**Not available.** The orthogonal array used, the chromosome and decoder, the machine-selection rule, rotation, and parameters.
 
-| Paper | What it does (S) | Closer than Hu et al.? | Re-implementable? |
-|---|---|---|---|
-| Ma, Sun, Zhao (+ Chen per one listing), "Logic-based Benders decomposition for additive manufacturing scheduling on unrelated parallel machines", Annals of OR 358(3) 1169–1198 (2026). Open PDF: ira.lib.polyu.edu.hk/bitstream/10397/118448/1/s10479-026-07087-z.pdf (blocked here). | Unrelated AM machines, part release times, MILP with valid inequalities and symmetry breaking, makespan. LBBD master assigns parts to batches; subproblems sequence batches per machine. Cites Hu et al. (2022) ALNS. | No (makespan, no due dates, no families) | Probably yes, since the text is open. But it is an exact method for makespan, so not a fit for our objective. |
-| Horn, Demirović, Yorke-Smith (2023), ICAPS 33, 171–179, "Parallel Batch Processing for the Coating Problem" (open at ojs.aaai.org/index.php/ICAPS/article/view/27192). | Parallel machines; 2D shelf strip packing on planetaries; start time windows; same family and overlapping windows needed to share a batch; minimise makespan and number of planetaries; two-phase LBBD vs MILP and CP. | Closest on objective structure (#batches) and families | Yes in principle (open text), but exact. Useful as a small-instance reference, not as a heuristic baseline. |
-| Zeng & Zhang (2022), IEEE T-Rel 71(1) 139–148 | Single-machine batch with 2D rectangular bin packing; ALNS; release times and TWT (index terms). | No (single machine) | Paywalled; not read. |
-| Bennell, Lee, Potts (2013), IJPE 145(2) 547–560 | GA for 2D bin packing with due dates. Bins have a fixed processing time. Hierarchical objective alternating between max lateness and number of bins. | No (single machine), but similar lexicographic #bins/lateness logic | Possibly via Southampton eprints (not verified). |
-| Arbib, Marinelli, Pizzuti (2021), EJOR 291(1) 101–113 (preprint on iris.univpm.it) | 2D non-oriented bin packing with due dates; number of bins and max lateness; non-dominated solutions; sequential value correction heuristic; larger industrial instances. | No (no machines or release dates) | Probably (open preprint). Relevant to our #batches-first objective. |
-| Polyakovskiy, Makarowsky, M'Hallah (2017) GECCO; arXiv 1703.07290 | Single machine; items with width, height, due date and E/T penalties; 2D bin packing batches; heuristics hybridised with GA, SA and hill-climbing (per a ResearchGate summary). | No (single machine) but E/T | Yes (arXiv), but single-machine. |
-| Zipfel, Arık, Buscher (2026), Int J Adv Manuf Technol | Unrelated parallel AM machines with due dates; constructive heuristic plus Hopfield-network improvement vs GA. | No | Not read. |
-| Finco et al. (2025) (via search summary) | Unrelated parallel AM batch scheduling; NSGA-II with four decoders; makespan and total tardiness. | No | Not read. |
-| Elidrissi, Benmansour, Hasani, Werner (2024) C&OR 167, 106638 (arXiv 2306.16669); Hasani & Werner arXiv 2608.12087 | Parallel machines with one common loading/unloading server, no batching. | Only for the server constraint | The server models could inform how we state our constraint. Not a baseline. |
-| Kweon, Kim, Kim, Kim (2026) C&OR 194, 107573 (TRID record) | Many-to-many pickup and delivery with time windows and 2D loading for shipbuilding blocks (Korea). | Same application domain, routing view | Not read. Not a batch-scheduling baseline. |
+The general orthogonal-design initialisation idea is Leung and Wang (2001) **[INFERRED link]**: quantise genes into levels, then use the rows of an orthogonal array as initial chromosomes.
 
-## 7. Recommendation
+**Recommendation.** Use it as our method's ancestor in the ablation. Check the details via IEEE library access before claiming we follow it.
 
-1. **Primary external baseline:** a time-window ATC/BATC-II dispatching heuristic (Mönch et al. 2005 line), adapted with area-based fullness, EMS packing with rotation, family batch times, and the distinct-start (loading resource) rule.
-   - Report it alone and with our CP timing stage applied to its groupings.
-   - Tune κ and Δt per instance by grid search.
-   - Effort: 2–4 days.
-   - Before submission, verify the two index formulas against an open copy (Chiang et al. 2010 manuscript or the Tewari thesis) once those hosts are allowed, or against the paper via library access.
-2. **Second baseline, conditional:** Hu et al. (2024) ALNS, only after obtaining the full text, and ideally code or instances from the authors. Without the text, do not label any ALNS as theirs.
-3. **Not as baselines:**
-   - Gai & Zhou (2026): unread preprint and exact Benders.
-   - Zhang, Shan, Zeng (2023): already our method's ancestor; use it in the ablation.
-   - The exact LBBD papers (Horn et al. 2023; Ma et al. 2026): small-instance references at most.
+## 7. Horn, Demirović, Yorke-Smith (2023), ICAPS 33, 171–179 [READ]
 
-## 8. Things marked as inferred or unverified
+Read from `https://repository.tudelft.nl/file/File_90afec03-6996-41a4-88a4-31485dc2d915` (final published version, TU Delft green OA).
 
-- All formulas in Section 3, the κ grid and the 2/4/10/16/20 processing-time distribution: (K), not verified this session.
-- The Skyline attribution (Wei et al. 2011) and the meaning of "Open Space" in Hu et al.: inferred.
-- "No families" in Hu et al. and in Zhang, Shan, Zeng: inferred from abstracts that do not mention families.
-- The rotation flags for Hu et al. and Zhang, Shan, Zeng: not confirmed this session.
-- Whether Gai & Zhou use logic-based or combinatorial Benders, and whether their machines are uniform or unrelated: unknown.
-- All adaptations in Sections 2–3 (area fullness, u_min threshold, distinct-start rule, CP re-timing): our design choices, not taken from the papers.
+**Problem (Section 3):**
+
+- n items with width, height, release time r_i and deadline d_i. "The time window [r_i, d_i] refers to the start time of processing", so it is a hard window on the batch start.
+- Incompatible families. Items share a batch only if they have the same family, overlapping time windows, and a feasible 2D shelf strip packing:
+  - items side by side on shelves of total width ≤ W;
+  - shelf height = tallest item;
+  - shelves stacked to total height ≤ H.
+- Batch processing time p_a depends on the family. There are sequence-dependent family setup times δ_ab.
+- m homogeneous parallel machines. The batch time window is the intersection of its items' windows.
+- Rotation is not part of the problem description. The paper contrasts its shelf constraint with Li & Zhang (2018), where items "can be rotated and freely moved". **[INFERRED: fixed orientation.]**
+
+**Objective.** Minimise makespan plus number of batches, as an unweighted **sum**: master problem objective (4a) is min θ + Σ_k z_k. It is not lexicographic, and there is no due-date or E/T term.
+
+**Method:**
+
+- Time-window decomposition: predefined candidate batches for every intersected window per family.
+- Three-stage LBBD:
+  - The MIP master assigns items to batches, with an area relaxation and r(k) + p_a(k) ≤ θ.
+  - The packing subproblem is a network-flow MIP over a zero-suppressed BDD of shelf assignments, with feasibility cuts strengthened by item removal.
+  - The scheduling subproblem is a **CP Optimizer model** with interval variables, `alternative` over machines, and `noOverlap` with setup times. It produces makespan cuts.
+- Compared with a monolithic MIP (CPLEX 20.1) and a monolithic CP model (CP Optimizer 20.1), with a 1 h limit.
+
+**Instances:**
+
+- n ∈ {20, 40, …, 140}; families o ∈ {5, 10}; machines m ∈ {3, 5, 10}; 30 instances per class; 1260 in total.
+- The text says m ∈ {5, 10}, but Table 1 and the total of 1260 imply {3, 5, 10}.
+- The dataset is cited as DOI 10.4121/21641630; that DOI did not resolve when I tried it.
+
+**Results.** LBBD solved 909 of 1260 instances to optimality, MIP 729 and CP 330. Instances with 3 machines and 10 families are the hardest: 0–10% optimal at n ≥ 80.
+
+**Relevance to positioning.** It is the only paper found that combines families, time windows, 2D packing, parallel batch machines and a batch-count objective. It differs from ours in the following ways:
+
+- Makespan plus #batches as a sum, versus our lexicographic #batches then E/T.
+- Hard start windows, versus soft due dates.
+- Shelf packing without rotation, versus free 2D packing with rotation.
+- No common loading resource, but sequence-dependent setups.
+- An exact method that tops out around 140 items.
+
+The authors also cite Tang & Beck (2020): two-stage bin packing plus hybrid flow shop, minimising open bins and total tardiness with a three-phase LBBD. That is another bins-plus-tardiness reference for our related work **[not read]**.
+
+## 8. Other 2023–2026 work (unchanged; abstracts or search summaries only)
+
+| Paper | What it does | Note |
+|---|---|---|
+| Ma, Sun, Zhao (2026) Annals of OR 358(3) 1169–1198 (open PDF on ira.lib.polyu.edu.hk; not fetched this round) | Unrelated AM machines, release times, makespan; LBBD (master: assignment and batching; subproblems: sequencing) | Exact; makespan |
+| Bennell, Lee, Potts (2013) IJPE 145(2) | GA for 2D bin packing with due dates; hierarchical number of bins and max lateness | Single machine; similar #bins-first logic |
+| Arbib, Marinelli, Pizzuti (2021) EJOR 291(1) | 2D bin packing with due dates; number of bins and max lateness; sequential value correction heuristic | No machines or release dates |
+| Polyakovskiy, Makarowsky, M'Hallah (2017), arXiv 1703.07290 | Single machine, 2D bin packing batches, weighted E/T | Single machine |
+| Elidrissi et al. (2024) C&OR 167; Hasani & Werner arXiv 2608.12087 | Parallel machines with one common loading/unloading server, no batching | For stating our loading-resource constraint |
+
+## 9. Inferred or unverified items
+
+- Which job-ATC form (Section 2.3) the 2005 original uses: inferred, since the original was not read.
+- Whether a selected but waiting batch is re-evaluated at job arrivals in the TWD procedure: not stated in the sources read.
+- The Δt-to-p̄ conversion (Section 2.4): my arithmetic.
+- Everything about Hu et al. (2024) beyond the metadata: from earlier search summaries, not re-read.
+- The details of Gai & Zhou, Zhang et al. and Zeng & Zhang beyond their abstracts: unknown.
+- No rotation in Horn et al.: inferred.
+- All adaptations of BATC-II to our problem (area fullness, EMS packing, loading-resource start rule, κ2 factor, E/T delay, lexicographic grid selection): our design choices, not from the papers.
+
+## 10. Downloaded files (scratchpad, not in the repository)
+
+`/tmp/claude-0/s/064723895396/scratchpad/papers/`:
+
+- `chiang2010.pdf` (Chiang, Cheng, Fu 2010 accepted manuscript)
+- `wsc03_167.pdf` (Mönch & Habenicht 2003)
+- `wsc11_180.pdf` (Sobeyko & Mönch 2011)
+- `wsc14_222.pdf` (Tan, Mönch, Fowler 2014)
+- `wsc12_inv217.pdf`, `wsc22_346.pdf` (related WSC papers, not used)
+- `horn_tudelft.pdf` (Horn et al. 2023)
+
+The PNG crops of the formula pages and text extractions are in the same folder.

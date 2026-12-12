@@ -110,13 +110,14 @@ def m_gaga(n, f, p, seed, shuffle):
             'cp_status': '', 'valid': ok}
 
 
-def m_batc(with_cp):
-    """외부 비교 기준: BATC 계열 디스패칭(2D 패킹 적용, 파라미터 격자에서 최선). with_cp면 그 묶음을 CP로 다시 스케줄"""
+def m_batc(with_cp, extended=False):
+    """외부 비교 기준: 시간 창 BATC-II 디스패칭(2D 패킹 적용, 파라미터 격자에서 최선, model/baselines.py).
+    extended: 준비 대기 할인·이른 배치 늦춤까지 포함한 격자. with_cp면 그 묶음을 CP로 다시 스케줄"""
     def run(n, f, p, seed, shuffle):
         from baselines import batc_best
         cfg = make_cfg()
         data = make_instance(cfg, n, f, p, shuffle)
-        bl, sl, et, ok, params, elapsed = batc_best(data)
+        bl, sl, et, ok, params, elapsed = batc_best(data, extended)
         info = {'P1_time': elapsed, 'P1_bins': len(bl), 'P1_fitness': et}
         if not with_cp:
             return {**info, 'bins': len(bl), 'et': et, 'p2_time': 0, 'cp_status': str(params), 'valid': ok}
@@ -193,8 +194,9 @@ METHODS = {
     'sima_eq': (m_meta_eq('SimA'), True),     # 평가 예산 = GA 수준 (EQ_BUDGET)
     'tabu_eq': (m_meta_eq('Tabu'), True),
     'gaga': (m_gaga, True),
-    'batc': (m_batc(False), False),      # 외부 비교 기준 (결정적)
-    'batc_cp': (m_batc(True), False),
+    'batc': (m_batc(False), False),      # 외부 비교 기준: 문헌형 BATC-II (결정적)
+    'batc_x': (m_batc(False, True), False),   # 확장형 격자 (E/T용 늦춤 등)
+    'batc_cp': (m_batc(True, True), False),   # 확장형 최선 묶음 + CP
     'alns_cp': (m_alns, True),           # 외부 비교 기준: 묶음 기반 ALNS + CP
     'cpsat120': (m_cpsat(120), False),   # 외부 비교 기준: 단일 정확해 모델, 120초 (P1_fitness = E/T 하한)
 }
@@ -206,6 +208,7 @@ EXPERIMENTS = {
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
     'exp3_eq': ['sima_eq', 'tabu_eq'],
     'ext': ['batc', 'batc_cp', 'cpsat120'],
+    'ext_batc': ['batc', 'batc_x', 'batc_cp'],   # BATC 수정판 재실행 (문헌 공식 확인 후)
     'ext_alns': ['alns_cp'],   # 외부 비교 기준 (디스패칭, 디스패칭+CP, 단일 정확해 모델)
     'mixw': ['sur_mix25', 'sur_mix75', 'sur_mix'],   # mix 가중치 민감도 (w = RCBS 비중)
     'supp': ['prop_gbff', 'rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 부록: 패커 비교 + 같은 예산의 GA 변형(OED 초기해)
