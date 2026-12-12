@@ -1,0 +1,10 @@
+[alns_cp] n=120 f=3 p=0 seed=42 | bins 41 et 1174 466.21s valid=True
+[alns_cp] n=120 f=3 p=0 seed=43 | bins 42 et 1193 503.98s valid=True
+[alns_cp] n=120 f=3 p=0 seed=44 | bins 41 et 1207 528.33s valid=True
+[alns_cp] n=120 f=3 p=1 seed=42 | bins 40 et 476 472.74s valid=True
+[alns_cp] n=120 f=3 p=1 seed=43 | bins 40 et 464 442.43s valid=True
+[alns_cp] n=120 f=3 p=1 seed=44 | bins 40 et 511 476.58s valid=True
+[alns_cp] n=120 f=3 p=2 seed=42 | bins 40 et 1290 529.47s valid=True
+[alns_cp] n=120 f=3 p=2 seed=43 | bins 40 et 1275 539.97s valid=True
+[alns_cp] n=120 f=3 p=2 seed=44 | bins 40 et 1215 481.16s valid=True
+[alns_cp] n=120 f=3 p=3 seed=42 | bins 42 et 1179 520.85s valid=True
