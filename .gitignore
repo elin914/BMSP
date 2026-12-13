@@ -127,3 +127,4 @@ dmypy.json
 *.xls
 *.ipynb
 drafts/
+results/v3e_test/
