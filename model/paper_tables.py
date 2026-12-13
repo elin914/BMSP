@@ -21,7 +21,9 @@ SOURCES = [
     ('results/v3/exp1_mix.csv', ['prop'], {'prop': 'mix'}, 'exp1'),
     ('results/v2/exp1.csv', ['prop', 'sur_relaxed', 'sur_due_dev'],
      {'prop': 'rcbs', 'sur_relaxed': 'relaxed', 'sur_due_dev': 'due_dev'}, 'exp1'),
-    ('results/v3/exp3_a.csv', ['prop', 'prop_top5'], None, 'exp3'),
+    ('results/v3/exp3_a.csv', ['prop'], None, 'exp3'),
+    # top-5 기본 설정 = 후보마다 10초(동시 실행 가정, 실험 2b). exp3_a.csv의 prop_top5(10초를 5개에 나눔)는 원고에 쓰지 않음
+    ('results/v3/exp3_top5p.csv', ['prop_top5p'], {'prop_top5p': 'prop_top5'}, 'exp3'),
     ('results/v3/exp3_b.csv', ['gaga', 'sima_cp', 'tabu_cp'], None, 'exp3'),
     ('results/v3/exp3_eq_sa.csv', ['sima_eq'], None, 'exp3'),
     ('results/v3/exp3_eq_ts.csv', ['tabu_eq'], None, 'exp3'),

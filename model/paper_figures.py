@@ -96,27 +96,35 @@ def fig_cp_rank(path, out):
 
 
 
-def fig_cp_split(path, out):
-    """실험 2: 같은 묶음에 CP 시간을 두 배(10->20초) vs 같은 10초를 상위 5개 묶음에 나눔 (최고 1개 10초 대비 E/T 감소율)"""
+def fig_cp_split(path, out, path_b=None):
+    """실험 2: 같은 묶음에 CP 시간을 두 배(10->20초) vs 같은 10초를 상위 5개 묶음에 나눔 (최고 1개 10초 대비 E/T 감소율).
+    path_b(실험 2b)가 있으면 상위 5개 묶음에 묶음마다 10초(동시 실행)도 함께 그린다 (기준은 같은 실행의 최고 1개 10초)."""
     d = pd.read_csv(path, encoding='utf-8-sig').drop_duplicates(['n', 'f', 'problem', 'seed'])
     d['x2'] = (d['k1'] - d['k1_2x']) / d['k1'] * 100
     d['t5'] = (d['k1'] - d['top5']) / d['k1'] * 100
     g = d.groupby(['n', 'f'])[['x2', 't5']].mean()
-    fig, ax = plt.subplots(figsize=(5.6, 2.7))
+    series = [('x2', 'Best grouping, CP time doubled (20 s)'), ('t5', 'Best five groupings, 2 s each (10 s in total)')]
+    if path_b:
+        b = pd.read_csv(path_b, encoding='utf-8-sig').drop_duplicates(['n', 'f', 'problem', 'seed'])
+        b['t5p'] = (b['k1'] - b['top5']) / b['k1'] * 100
+        g = g.join(b.groupby(['n', 'f'])['t5p'].mean())
+        series.append(('t5p', 'Best five groupings, 10 s each (run in parallel)'))
+    fig, ax = plt.subplots(figsize=(5.6, 2.9 if path_b else 2.7))
     x = np.arange(len(g))
-    width = 0.36
-    series = [('x2', 'Best grouping, CP time doubled (20 s)'), ('t5', 'Best five groupings, 2 s each (10 s)')]
+    width = 0.8 / len(series)
     for i, (col, label) in enumerate(series):
-        bars = ax.bar(x + (i - 0.5) * width, g[col].values, width, color=SERIES[i], label=label,
+        vals = g[col].values
+        bars = ax.bar(x + (i - (len(series) - 1) / 2) * width, vals, width, color=SERIES[i], label=label,
                       edgecolor='white', lw=1)
-        for b, v in zip(bars, g[col].values):
-            ax.text(b.get_x() + b.get_width() / 2, v + 0.04, f'{v:.1f}', ha='center', va='bottom', fontsize=7,
-                    color=TEXT)
+        for bar, v in zip(bars, vals):
+            if np.isfinite(v):
+                ax.text(bar.get_x() + bar.get_width() / 2, max(v, 0) + 0.04, f'{v:.1f}', ha='center', va='bottom',
+                        fontsize=6.5 if path_b else 7, color=TEXT)
     ax.set_xticks(x, [f'{n}×{f}' for n, f in g.index])
     ax.set_xlabel('Instance size (jobs × families)')
     ax.set_ylabel('E/T reduction vs best\ngrouping, 10 s (%)')
     _style(ax)
-    ax.legend(frameon=False, fontsize=7.5, ncol=2, loc='upper left', bbox_to_anchor=(0, 1.17))
+    ax.legend(frameon=False, fontsize=7.5, ncol=1 if path_b else 2, loc='lower left', bbox_to_anchor=(0, 1.0))
     fig.savefig(out, dpi=220, bbox_inches='tight')
     plt.close(fig)
 
@@ -169,7 +177,7 @@ def main():
         made.append('fig_exp1_rpd.png')
     exp2 = _first('results/v3/exp2_cp.csv', 'results/v2/exp2_cp.csv')
     if exp2:
-        fig_cp_split(exp2, os.path.join(OUT, 'fig_cp_split.png'))
+        fig_cp_split(exp2, os.path.join(OUT, 'fig_cp_split.png'), _first('results/v3/exp2b_cp.csv'))
         made.append(f'fig_cp_split.png ({os.path.relpath(exp2, ROOT)})')
     cand = _first('results/v3/exp2_cp_candidates.csv', 'results/v2/exp2_cp_candidates.csv')
     if cand:
