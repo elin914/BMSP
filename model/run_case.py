@@ -4,7 +4,9 @@
 
 한 GA 실행(seed)마다 두 가지 2단계를 같은 CP 총시간으로 비교한다.
 - k1   : GA 최고 묶음 1개를 확장 CP로 (60초)
-- top5 : 배치 수 최소인 서로 다른 묶음 상위 5개를 각각 확장 CP로 (12초씩) -> 최선
+- top5 : 배치 수 최소인 서로 다른 묶음 상위 5개를 각각 확장 CP로 -> 최선.
+         기본은 후보마다 top-1과 같은 60초(후보끼리 독립이라 동시에 돌릴 수 있음; top5_wall = 추출 + 가장 긴 후보),
+         --split이면 예전 방식(60초를 후보 수로 나눔, results/v3/case.csv)
 1단계(GA, HBFF+RCBS)는 실제 제약을 모른다. 모든 해는 validate_real로 검사한다.
 """
 import argparse
@@ -25,10 +27,10 @@ from run_v2 import git_commit
 
 HEADER = ['window', 'days', 'seed', 'jobs', 'bins', 'P1_time', 'rcbs_et', 'rcbs_violations',
           'k1_et', 'k1_status', 'k1_time', 'top5_et', 'top5_best_rank', 'top5_n_cands', 'top5_time',
-          'valid', 'commit', 'fitness', 'ga_fitness']
+          'valid', 'commit', 'fitness', 'ga_fitness', 'top5_optimal', 'top5_wall']
 
 
-def run_one(start, days, seed, cp_total=60, k=5):
+def run_one(start, days, seed, cp_total=60, k=5, split=False):
     inst = load_instance(start, days)
     cfg = make_cfg()
     data = Data()
@@ -45,14 +47,19 @@ def run_one(start, days, seed, cp_total=60, k=5):
     row.update(k1_et=fit, k1_status=status, k1_time=round(time.time() - t0, 1))
     t0 = time.time()
     cands = top_k_groupings(cfg, model_s, data, k)
-    vals = []
+    extract = time.time() - t0
+    vals, times, n_opt = [], [], 0
     for bl, _, _ in cands:
-        v, _ = solve_real_cp(bl, inst, cp_total / len(cands))
+        t1 = time.time()
+        v, st = solve_real_cp(bl, inst, cp_total / len(cands) if split else cp_total)
+        times.append(time.time() - t1)
+        n_opt += st == 'Optimal'
         ok = v is not None and not validate_real(bl, inst, v)
         valid &= ok
         vals.append(v if v is not None else float('inf'))
     row.update(top5_et=min(vals), top5_best_rank=vals.index(min(vals)), top5_n_cands=len(cands),
-               top5_time=round(time.time() - t0, 1), valid=valid)
+               top5_time=round(time.time() - t0, 1), valid=valid, top5_optimal=n_opt,
+               top5_wall=round(extract + max(times), 1))
     return row
 
 
@@ -63,6 +70,7 @@ def main():
     parser.add_argument('--seeds', type=int, default=3)
     parser.add_argument('--out', default=None, help='기본: results/v2/case.csv (rcbs), results/v3/case.csv (그 외)')
     parser.add_argument('--fitness', default=None, help='1단계 기본 평가 (rcbs / mix)')
+    parser.add_argument('--split', action='store_true', help='예전 방식: top-5에 CP 60초를 나눔')
     args = parser.parse_args()
     if args.fitness:
         pilots.set_default_fitness(args.fitness)
@@ -87,7 +95,7 @@ def main():
             if (window, str(seed)) in done:
                 continue
             try:
-                row = run_one(date(2013, month, 1), args.days, seed)
+                row = run_one(date(2013, month, 1), args.days, seed, split=args.split)
                 row.update(window=window, days=args.days, seed=seed, commit=commit,
                            fitness=pilots.V2_CFG['grouping_fitness'])
                 with open(args.out, 'a', newline='', encoding='utf-8-sig') as f:
