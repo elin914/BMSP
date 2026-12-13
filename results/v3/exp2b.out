@@ -58,3 +58,129 @@
 [exp2b] n=60 f=6 p=4 seed=42 | T 10s cands 5 | rcbs 388 k1 319 top5 319 (rank 0) valid=True
 [exp2b] n=60 f=6 p=4 seed=43 | T 10s cands 5 | rcbs 388 k1 319 top5 319 (rank 0) valid=True
 [exp2b] n=60 f=6 p=4 seed=44 | T 10s cands 5 | rcbs 388 k1 319 top5 319 (rank 0) valid=True
+Final objective value: 120
+Final objective value: 120
+Final objective value: 117
+Final objective value: 121
+Final objective value: 123
+Final objective value: 120
+[exp2b] n=30 f=3 p=0 seed=42 | T 10s cands 5 | rcbs 132 k1 120 top5 117 (rank 1) valid=True
+Final objective value: 117
+Final objective value: 117
+Final objective value: 121
+Final objective value: 120
+Final objective value: 123
+Final objective value: 123
+[exp2b] n=30 f=3 p=0 seed=43 | T 10s cands 5 | rcbs 133 k1 117 top5 117 (rank 0) valid=True
+Final objective value: 117
+Final objective value: 117
+Final objective value: 123
+Final objective value: 121
+Final objective value: 120
+Final objective value: 117
+[exp2b] n=30 f=3 p=0 seed=44 | T 10s cands 5 | rcbs 133 k1 117 top5 117 (rank 0) valid=True
+Final objective value: 36
+Final objective value: 36
+Final objective value: 36
+Final objective value: 37
+Final objective value: 37
+Final objective value: 36
+[exp2b] n=30 f=3 p=1 seed=42 | T 10s cands 5 | rcbs 38 k1 36 top5 36 (rank 0) valid=True
+Final objective value: 37
+Final objective value: 37
+Final objective value: 37
+Final objective value: 33
+Final objective value: 37
+Final objective value: 39
+[exp2b] n=30 f=3 p=1 seed=43 | T 10s cands 5 | rcbs 39 k1 37 top5 33 (rank 2) valid=True
+Final objective value: 33
+Final objective value: 33
+Final objective value: 37
+Final objective value: 38
+Final objective value: 39
+Final objective value: 35
+[exp2b] n=30 f=3 p=1 seed=44 | T 10s cands 5 | rcbs 39 k1 33 top5 33 (rank 0) valid=True
+Final objective value: 83
+Final objective value: 83
+Final objective value: 81
+Final objective value: 85
+Final objective value: 91
+Final objective value: 82
+[exp2b] n=30 f=3 p=2 seed=42 | T 10s cands 5 | rcbs 104 k1 83 top5 81 (rank 1) valid=True
+Final objective value: 83
+Final objective value: 83
+Final objective value: 81
+Final objective value: 91
+Final objective value: 85
+Final objective value: 82
+[exp2b] n=30 f=3 p=2 seed=43 | T 10s cands 5 | rcbs 104 k1 83 top5 81 (rank 1) valid=True
+Final objective value: 91
+Final objective value: 91
+Final objective value: 83
+Final objective value: 81
+Final objective value: 85
+Final objective value: 82
+[exp2b] n=30 f=3 p=2 seed=44 | T 10s cands 5 | rcbs 108 k1 91 top5 81 (rank 2) valid=True
+Final objective value: 117
+Final objective value: 117
+Final objective value: 119
+[exp2b] n=30 f=3 p=3 seed=42 | T 10s cands 2 | rcbs 128 k1 117 top5 117 (rank 0) valid=True
+Final objective value: 117
+Final objective value: 117
+Final objective value: 119
+Final objective value: 121
+Final objective value: 117
+Final objective value: 119
+[exp2b] n=30 f=3 p=3 seed=43 | T 10s cands 5 | rcbs 128 k1 117 top5 117 (rank 0) valid=True
+Final objective value: 117
+Final objective value: 117
+Final objective value: 119
+Final objective value: 117
+Final objective value: 121
+Final objective value: 119
+[exp2b] n=30 f=3 p=3 seed=44 | T 10s cands 5 | rcbs 128 k1 117 top5 117 (rank 0) valid=True
+Final objective value: 70
+Final objective value: 70
+Final objective value: 68
+Final objective value: 68
+Final objective value: 68
+Final objective value: 70
+[exp2b] n=30 f=3 p=4 seed=42 | T 10s cands 5 | rcbs 72 k1 70 top5 68 (rank 1) valid=True
+Final objective value: 68
+Final objective value: 68
+Final objective value: 68
+Final objective value: 70
+Final objective value: 68
+Final objective value: 70
+[exp2b] n=30 f=3 p=4 seed=43 | T 10s cands 5 | rcbs 71 k1 68 top5 68 (rank 0) valid=True
+Final objective value: 68
+Final objective value: 68
+Final objective value: 68
+Final objective value: 70
+Final objective value: 68
+Final objective value: 70
+[exp2b] n=30 f=3 p=4 seed=44 | T 10s cands 5 | rcbs 72 k1 68 top5 68 (rank 0) valid=True
+Final objective value: 73
+Final objective value: 73
+Final objective value: 75
+Final objective value: 69
+Final objective value: 75
+Final objective value: 73
+[exp2b] n=30 f=6 p=0 seed=42 | T 10s cands 5 | rcbs 78 k1 73 top5 69 (rank 2) valid=True
+Final objective value: 73
+Final objective value: 73
+Final objective value: 75
+Final objective value: 69
+Final objective value: 73
+Final objective value: 75
+[exp2b] n=30 f=6 p=0 seed=43 | T 10s cands 5 | rcbs 78 k1 73 top5 69 (rank 2) valid=True
+Final objective value: 73
+Final objective value: 73
+Final objective value: 75
+Final objective value: 69
+Final objective value: 73
+Final objective value: 75
+[exp2b] n=30 f=6 p=0 seed=44 | T 10s cands 5 | rcbs 77 k1 73 top5 69 (rank 2) valid=True
+Final objective value: 69
+Final objective value: 69
+Final objective value: 67
