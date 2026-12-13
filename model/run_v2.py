@@ -42,11 +42,14 @@ def _cp_on(cfg, model_c, batch_list, data, limit=CP_LIMIT):
 
 
 def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None, cp_total=None, time_total=None,
-            per_cand=2.0):
+            per_cand=2.0, parallel=False):
     """budget: 평가 횟수 예산(조기 종료 끔). None이면 조기 종료 30세대 (v2 기본). extra: 추가 cfg 덮어쓰기
     grouping_fitness: None이면 기본 평가(pilots.V2_CFG, --fitness로 바꿈)
     time_total: 전체 시간(초)을 맞추는 변형. CP 총시간 = time_total - GA 시간 - 후보 추출 시간,
-                후보 수 = min(k, CP 총시간 / per_cand) (최소 1개)"""
+                후보 수 = min(k, CP 총시간 / per_cand) (최소 1개)
+    parallel: 후보마다 CP 시간 = CP_LIMIT (상위 1개와 같음). 후보들은 서로 독립이라 동시에 돌릴 수 있으므로
+              p2_time = 후보 추출 시간 + 가장 긴 후보의 CP 시간(동시 실행 시 벽시계 시간),
+              p2_seq = 후보 추출 시간 + 모든 후보의 CP 시간 합(여기서 실제로 한 개씩 돌린 시간)"""
     def run(n, f, p, seed, shuffle):
         fitness = grouping_fitness or pilots.V2_CFG['grouping_fitness']
         overrides = {'grouping_fitness': fitness, **(extra or {})}
@@ -71,12 +74,14 @@ def m_ga_cp(algorithm, grouping_fitness=None, k=1, budget=None, extra=None, cp_t
                 cands = cands[:max(1, min(len(cands), int(total // per_cand)))]
             results = []
             for bl, _, _ in cands:
-                r = _cp_on(cfg, model_c, bl, data, total / len(cands))
-                elapsed += r['p2_time']
+                r = _cp_on(cfg, model_c, bl, data, CP_LIMIT if parallel else total / len(cands))
                 results.append(r)
+            seq = elapsed + sum(r['p2_time'] for r in results)
+            wall = elapsed + max(r['p2_time'] for r in results) if parallel else seq
             best = min(results, key=lambda r: r['et'])
             # valid: 모든 후보의 CP 해가 검증을 통과했는지 (선택된 해만이 아니라)
-            res = dict(best, p2_time=round(elapsed, 2), n_cands=len(cands), valid=all(r['valid'] for r in results))
+            res = dict(best, p2_time=round(wall, 2), p2_seq=round(seq, 2), n_cands=len(cands),
+                       valid=all(r['valid'] for r in results))
         return {**info, **res}
     return run
 
@@ -179,7 +184,8 @@ def m_cpsat(limit):
 
 METHODS = {
     'prop': (m_ga_cp('OBRKGA'), True),
-    'prop_top5': (m_ga_cp('OBRKGA', k=5), True),
+    'prop_top5': (m_ga_cp('OBRKGA', k=5), True),     # v3 초안: 상위 5개에 CP 10초를 나눔 (2초씩)
+    'prop_top5p': (m_ga_cp('OBRKGA', k=5, parallel=True), True),   # 기본 설정: 상위 5개, 후보마다 10초, 동시 실행 가정
     'prop_top10': (m_ga_cp('OBRKGA', k=10), True),
     'prop_t120': (m_ga_cp('OBRKGA', k=50, time_total=120), True),   # CP-SAT 120초와 같은 전체 시간: 남는 시간을 상위 묶음에 2초씩
     'rkga': (m_ga_cp('RKGA'), True),
@@ -223,6 +229,7 @@ EXPERIMENTS = {
     'exp2': ['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'],   # 평가 예산 동일 (부록용)
     'exp3': ['edd_cp', 'sst_cp', 'la_cp', 'sima_cp', 'tabu_cp', 'gaga', 'prop', 'prop_top5'],
     'exp3_eq': ['sima_eq', 'tabu_eq'],
+    'exp3_top5p': ['prop_top5p'],   # 실험 2b 결과로 바꾼 기본 설정 (실험 3과 같은 인스턴스·seed)
     'ext': ['batc', 'batc_cp', 'cpsat120'],
     'ext_batc': ['batc', 'batc_x', 'batc_cp'],   # BATC 수정판 재실행 (문헌 공식 확인 후)
     'ext_alns': ['alns_cp'],   # 외부 비교 기준 (디스패칭, 디스패칭+CP, 단일 정확해 모델)
@@ -294,7 +301,7 @@ def main():
             'sizes': sizes, 'problems': args.problems, 'seeds': args.seeds, 'shuffle': shuffle, 'cp_limit': CP_LIMIT,
             'fitness': pilots.V2_CFG['grouping_fitness']}
     header = ['n', 'f', 'problem', 'method', 'seed', 'bins', 'et', 'P1_time', 'p2_time', 'total_time', 'P1_bins',
-              'P1_fitness', 'n_eval', 'n_gen', 'cp_status', 'n_cands', 'valid', 'commit']
+              'P1_fitness', 'n_eval', 'n_gen', 'cp_status', 'n_cands', 'p2_seq', 'valid', 'commit']
     header = open_output(out, header, fitness)   # 형식이 맞지 않으면 여기서 멈춤 (meta를 쓰기 전)
     with open(os.path.splitext(out)[0] + '.meta.jsonl', 'a', encoding='utf-8') as f:
         f.write(json.dumps(meta, ensure_ascii=False) + '\n')
