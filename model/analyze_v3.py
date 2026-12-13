@@ -153,8 +153,10 @@ def main():
                 tests(g, 'obrkga_b30k'), '']
 
     # 사례
-    cs = os.path.join(ROOT, 'results/v3/case.csv')
-    if os.path.exists(cs):
+    # 기본 설정(후보마다 60초, D35) 결과가 있으면 그것을, 없으면 예전 실행(60초를 후보 수로 나눔)
+    cs = next((p for p in (os.path.join(ROOT, 'results/v3/case_top5p.csv'), os.path.join(ROOT, 'results/v3/case.csv'))
+               if os.path.exists(p)), None)
+    if cs:
         c = pd.read_csv(cs, encoding='utf-8-sig')
         c['gain'] = (c.k1_et - c.top5_et) / c.k1_et * 100
         t = c.groupby('window').agg(jobs=('jobs', 'mean'), bins=('bins', 'mean'), viol=('rcbs_violations', 'mean'),
@@ -164,6 +166,10 @@ def main():
                 f'top5가 더 좋음 {(c.top5_et < c.k1_et).sum()}, 같음 {(c.top5_et == c.k1_et).sum()}, 더 나쁨 {(c.top5_et > c.k1_et).sum()}, '
                 f'평균 개선 {c.gain.mean():.1f}%, 최대 {c.gain.max():.1f}%, RCBS 위반 {c.rcbs_violations.min()}~{c.rcbs_violations.max()}건', '',
                 t.round(1).to_markdown(), '']
+        if 'top5_optimal' in c:
+            out += [f'- ({os.path.basename(cs)}) 후보 CP 최적 증명 {int(c.top5_optimal.sum())}/{int(c.top5_n_cands.sum())}, '
+                    f'top-5 2단계 시간: 동시 실행 평균 {c.top5_wall.mean():.1f}초(최대 {c.top5_wall.max():.1f}), '
+                    f'차례로 평균 {c.top5_time.mean():.1f}초(최대 {c.top5_time.max():.1f}), top-1 평균 {c.k1_time.mean():.1f}초', '']
 
     # 소규모 정확해
     ex = sorted(glob.glob(os.path.join(ROOT, 'results/v2_pilots/exact_full_mix_*.csv')))
