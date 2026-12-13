@@ -21,3 +21,4 @@
 [case] 2013-08-01 seed=44 | jobs 178 bins 23 k1 1268 top5 1268 valid=True
 [case] 2013-09-01 seed=42 | jobs 202 bins 24 k1 1031 top5 1029 valid=True
 [case] 2013-09-01 seed=43 | jobs 202 bins 24 k1 966 top5 966 valid=True
+[case] 2013-09-01 seed=44 | jobs 202 bins 24 k1 1370 top5 1318 valid=True
