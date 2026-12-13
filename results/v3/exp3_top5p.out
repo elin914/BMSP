@@ -130,3 +130,15 @@ Final objective value: 94
 [prop_top5p] n=30 f=6 p=2 seed=43 | bins 15 et 94 8.77s valid=True
 Final objective value: 94
 [prop_top5p] n=30 f=6 p=2 seed=44 | bins 15 et 94 7.78s valid=True
+Final objective value: 89
+Final objective value: 94
+Final objective value: 84
+[prop_top5p] n=30 f=6 p=3 seed=42 | bins 15 et 84 7.9s valid=True
+Final objective value: 89
+Final objective value: 94
+Final objective value: 84
+[prop_top5p] n=30 f=6 p=3 seed=43 | bins 15 et 84 8.12s valid=True
+Final objective value: 89
+Final objective value: 94
+Final objective value: 84
+[prop_top5p] n=30 f=6 p=3 seed=44 | bins 15 et 84 8.19s valid=True
