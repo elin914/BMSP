@@ -62,6 +62,7 @@ def load(root):
         d['exp'] = exp
         frames.append(d)
     d = pd.concat(frames, ignore_index=True)
+    d = _top5_time(d)
     d['score'] = d['bins'] * BIG + d['et']
     ok = d[d['valid']]
     best = ok.loc[ok.groupby(KEY)['score'].idxmin(), KEY + ['bins', 'et']].rename(
@@ -70,6 +71,25 @@ def load(root):
     d['dbins'] = d['bins'] - d['bks_bins']
     d['hit'] = d['dbins'] == 0
     d['rpd'] = np.where(d['hit'], (d['et'] - d['bks_et']) / d['bks_et'].clip(lower=1) * 100, np.nan)
+    return d
+
+
+def _top5_time(d):
+    """top-5(exp3_top5p)의 1단계는 같은 seed의 top-1 실행과 같은 계산이다(같은 묶음·같은 평가값, 확인함).
+    top-5는 더 느린 기계에서 다시 돌렸으므로, 시간은 top-1 실행의 1단계 시간 + top-5의 2단계 벽시계 시간
+    (후보 추출 + 가장 긴 CP)으로 보고한다. 측정값 그대로의 시간은 total_time_measured에 남긴다."""
+    key = KEY + ['seed']
+    t1 = d[(d.method == 'prop') & (d.exp == 'exp3')][key + ['P1_time', 'P1_fitness']]
+    is5 = (d.method == 'prop_top5') & (d.exp == 'exp3')
+    if not is5.any() or t1.empty:
+        return d
+    m = d[is5].merge(t1, on=key, how='left', suffixes=('', '_t1'))
+    same = (m['P1_fitness'] == m['P1_fitness_t1']).to_numpy()
+    if not same.all():
+        print(f'경고: top-5 실행 {int((~same).sum())}개의 1단계 결과가 top-1과 다름 -> 측정 시간 그대로 사용')
+    new_time = np.where(same, m['P1_time_t1'] + m['p2_time'], m['total_time'])
+    d['total_time_measured'] = d['total_time']
+    d.loc[is5, 'total_time'] = new_time
     return d
 
 
