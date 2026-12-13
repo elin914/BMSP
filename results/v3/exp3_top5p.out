@@ -142,3 +142,314 @@ Final objective value: 89
 Final objective value: 94
 Final objective value: 84
 [prop_top5p] n=30 f=6 p=3 seed=44 | bins 15 et 84 8.19s valid=True
+Final objective value: 125
+Final objective value: 127
+Final objective value: 122
+[prop_top5p] n=30 f=6 p=4 seed=42 | bins 10 et 122 5.09s valid=True
+Final objective value: 125
+Final objective value: 127
+Final objective value: 122
+Final objective value: 130
+Final objective value: 130
+[prop_top5p] n=30 f=6 p=4 seed=43 | bins 10 et 122 5.2s valid=True
+Final objective value: 125
+Final objective value: 127
+Final objective value: 122
+[prop_top5p] n=30 f=6 p=4 seed=44 | bins 10 et 122 5.26s valid=True
+Final objective value: 380
+Final objective value: 383
+Final objective value: 382
+Final objective value: 378
+Final objective value: 382
+[prop_top5p] n=60 f=3 p=0 seed=42 | bins 25 et 378 33.2s valid=True
+Final objective value: 382
+Final objective value: 384
+[prop_top5p] n=60 f=3 p=0 seed=43 | bins 25 et 382 38.43s valid=True
+Final objective value: 411
+Final objective value: 411
+Final objective value: 405
+[prop_top5p] n=60 f=3 p=0 seed=44 | bins 25 et 405 33.48s valid=True
+Final objective value: 176
+Final objective value: 167
+Final objective value: 174
+Final objective value: 180
+Final objective value: 176
+[prop_top5p] n=60 f=3 p=1 seed=42 | bins 21 et 167 28.26s valid=True
+Final objective value: 175
+Final objective value: 175
+Final objective value: 170
+Final objective value: 175
+Final objective value: 177
+[prop_top5p] n=60 f=3 p=1 seed=43 | bins 21 et 170 40.47s valid=True
+Final objective value: 169
+Final objective value: 169
+Final objective value: 169
+Final objective value: 169
+Final objective value: 171
+[prop_top5p] n=60 f=3 p=1 seed=44 | bins 21 et 169 39.81s valid=True
+Final objective value: 327
+Final objective value: 327
+Final objective value: 319
+Final objective value: 332
+Final objective value: 332
+[prop_top5p] n=60 f=3 p=2 seed=42 | bins 21 et 319 38.07s valid=True
+Final objective value: 327
+Final objective value: 332
+Final objective value: 332
+Final objective value: 319
+Final objective value: 317
+[prop_top5p] n=60 f=3 p=2 seed=43 | bins 21 et 317 40.0s valid=True
+Final objective value: 324
+Final objective value: 315
+Final objective value: 338
+Final objective value: 329
+Final objective value: 329
+[prop_top5p] n=60 f=3 p=2 seed=44 | bins 21 et 315 34.99s valid=True
+Final objective value: 582
+Final objective value: 589
+Final objective value: 585
+Final objective value: 589
+Final objective value: 584
+[prop_top5p] n=60 f=3 p=3 seed=42 | bins 26 et 582 37.07s valid=True
+Final objective value: 580
+[prop_top5p] n=60 f=3 p=3 seed=43 | bins 26 et 580 42.76s valid=True
+Final objective value: 589
+[prop_top5p] n=60 f=3 p=3 seed=44 | bins 26 et 589 44.35s valid=True
+Final objective value: 309
+Final objective value: 303
+Final objective value: 303
+Final objective value: 307
+Final objective value: 308
+[prop_top5p] n=60 f=3 p=4 seed=42 | bins 19 et 303 35.96s valid=True
+Final objective value: 288
+Final objective value: 286
+Final objective value: 290
+Final objective value: 289
+Final objective value: 290
+[prop_top5p] n=60 f=3 p=4 seed=43 | bins 19 et 286 37.52s valid=True
+Final objective value: 288
+Final objective value: 287
+Final objective value: 320
+Final objective value: 320
+Final objective value: 287
+[prop_top5p] n=60 f=3 p=4 seed=44 | bins 19 et 287 36.91s valid=True
+Final objective value: 405
+Final objective value: 406
+Final objective value: 405
+Final objective value: 405
+Final objective value: 409
+[prop_top5p] n=60 f=6 p=0 seed=42 | bins 25 et 405 32.28s valid=True
+Final objective value: 405
+Final objective value: 405
+Final objective value: 398
+Final objective value: 399
+Final objective value: 405
+[prop_top5p] n=60 f=6 p=0 seed=43 | bins 25 et 398 32.17s valid=True
+Final objective value: 398
+Final objective value: 399
+Final objective value: 395
+Final objective value: 398
+Final objective value: 398
+[prop_top5p] n=60 f=6 p=0 seed=44 | bins 25 et 395 31.69s valid=True
+Final objective value: 223
+Final objective value: 224
+Final objective value: 225
+Final objective value: 226
+Final objective value: 224
+[prop_top5p] n=60 f=6 p=1 seed=42 | bins 24 et 223 31.87s valid=True
+Final objective value: 224
+Final objective value: 223
+Final objective value: 226
+Final objective value: 224
+Final objective value: 222
+[prop_top5p] n=60 f=6 p=1 seed=43 | bins 24 et 222 29.27s valid=True
+Final objective value: 224
+Final objective value: 223
+Final objective value: 228
+Final objective value: 224
+Final objective value: 226
+[prop_top5p] n=60 f=6 p=1 seed=44 | bins 24 et 223 29.17s valid=True
+Final objective value: 302
+Final objective value: 313
+Final objective value: 302
+Final objective value: 318
+Final objective value: 307
+[prop_top5p] n=60 f=6 p=2 seed=42 | bins 23 et 302 28.01s valid=True
+Final objective value: 308
+Final objective value: 308
+Final objective value: 312
+Final objective value: 313
+Final objective value: 313
+[prop_top5p] n=60 f=6 p=2 seed=43 | bins 23 et 308 34.01s valid=True
+Final objective value: 322
+Final objective value: 308
+Final objective value: 308
+Final objective value: 311
+Final objective value: 310
+[prop_top5p] n=60 f=6 p=2 seed=44 | bins 23 et 308 29.04s valid=True
+Final objective value: 393
+Final objective value: 394
+Final objective value: 415
+Final objective value: 402
+Final objective value: 398
+[prop_top5p] n=60 f=6 p=3 seed=42 | bins 28 et 393 32.11s valid=True
+Final objective value: 417
+Final objective value: 404
+Final objective value: 403
+Final objective value: 418
+Final objective value: 413
+[prop_top5p] n=60 f=6 p=3 seed=43 | bins 28 et 403 36.79s valid=True
+Final objective value: 409
+[prop_top5p] n=60 f=6 p=3 seed=44 | bins 28 et 409 39.73s valid=True
+Final objective value: 319
+Final objective value: 322
+Final objective value: 323
+Final objective value: 323
+Final objective value: 345
+[prop_top5p] n=60 f=6 p=4 seed=42 | bins 19 et 319 31.0s valid=True
+Final objective value: 319
+Final objective value: 322
+Final objective value: 323
+Final objective value: 323
+Final objective value: 325
+[prop_top5p] n=60 f=6 p=4 seed=43 | bins 19 et 319 31.55s valid=True
+Final objective value: 319
+Final objective value: 322
+Final objective value: 323
+Final objective value: 323
+Final objective value: 325
+[prop_top5p] n=60 f=6 p=4 seed=44 | bins 19 et 319 32.79s valid=True
+Final objective value: 1146
+[prop_top5p] n=120 f=3 p=0 seed=42 | bins 41 et 1146 118.1s valid=True
+Final objective value: 1202
+[prop_top5p] n=120 f=3 p=0 seed=43 | bins 41 et 1202 119.94s valid=True
+Final objective value: 1206
+Final objective value: 1195
+Final objective value: 1198
+Final objective value: 1196
+Final objective value: 1195
+[prop_top5p] n=120 f=3 p=0 seed=44 | bins 41 et 1195 111.93s valid=True
+Final objective value: 505
+Final objective value: 539
+Final objective value: 543
+Final objective value: 512
+Final objective value: 517
+[prop_top5p] n=120 f=3 p=1 seed=42 | bins 40 et 505 118.84s valid=True
+Final objective value: 539
+Final objective value: 544
+Final objective value: 539
+Final objective value: 526
+Final objective value: 530
+[prop_top5p] n=120 f=3 p=1 seed=43 | bins 40 et 526 123.65s valid=True
+Final objective value: 518
+Final objective value: 518
+Final objective value: 483
+[prop_top5p] n=120 f=3 p=1 seed=44 | bins 40 et 483 156.3s valid=True
+Final objective value: 1355
+Final objective value: 1355
+Final objective value: 1358
+[prop_top5p] n=120 f=3 p=2 seed=42 | bins 40 et 1355 124.96s valid=True
+Final objective value: 1357
+Final objective value: 1357
+Final objective value: 1358
+[prop_top5p] n=120 f=3 p=2 seed=43 | bins 40 et 1357 174.38s valid=True
+Final objective value: 1329
+Final objective value: 1329
+[prop_top5p] n=120 f=3 p=2 seed=44 | bins 40 et 1329 133.57s valid=True
+Final objective value: 1210
+Final objective value: 1239
+Final objective value: 1216
+Final objective value: 1239
+Final objective value: 1215
+[prop_top5p] n=120 f=3 p=3 seed=42 | bins 42 et 1210 118.16s valid=True
+Final objective value: 1314
+Final objective value: 1311
+[prop_top5p] n=120 f=3 p=3 seed=43 | bins 42 et 1311 153.31s valid=True
+Final objective value: 1191
+Final objective value: 1213
+Final objective value: 1176
+Final objective value: 1159
+Final objective value: 1175
+[prop_top5p] n=120 f=3 p=3 seed=44 | bins 42 et 1159 135.98s valid=True
+Final objective value: 1040
+[prop_top5p] n=120 f=3 p=4 seed=42 | bins 34 et 1040 139.96s valid=True
+Final objective value: 1234
+Final objective value: 1245
+Final objective value: 1240
+Final objective value: 1217
+Final objective value: 1278
+[prop_top5p] n=120 f=3 p=4 seed=43 | bins 35 et 1217 45.94s valid=True
+Final objective value: 1309
+Final objective value: 1466
+[prop_top5p] n=120 f=3 p=4 seed=44 | bins 34 et 1309 82.73s valid=True
+Final objective value: 884
+Final objective value: 880
+Final objective value: 882
+Final objective value: 903
+Final objective value: 882
+[prop_top5p] n=120 f=6 p=0 seed=42 | bins 44 et 880 152.62s valid=True
+Final objective value: 904
+Final objective value: 904
+Final objective value: 881
+Final objective value: 881
+Final objective value: 890
+[prop_top5p] n=120 f=6 p=0 seed=43 | bins 44 et 881 137.75s valid=True
+Final objective value: 937
+Final objective value: 942
+[prop_top5p] n=120 f=6 p=0 seed=44 | bins 44 et 937 103.55s valid=True
+Final objective value: 685
+Final objective value: 685
+[prop_top5p] n=120 f=6 p=1 seed=42 | bins 41 et 685 123.24s valid=True
+Final objective value: 734
+Final objective value: 720
+[prop_top5p] n=120 f=6 p=1 seed=43 | bins 41 et 720 135.45s valid=True
+Final objective value: 782
+Final objective value: 753
+Final objective value: 745
+Final objective value: 755
+Final objective value: 755
+[prop_top5p] n=120 f=6 p=1 seed=44 | bins 41 et 745 87.84s valid=True
+Final objective value: 1186
+Final objective value: 1300
+Final objective value: 1238
+Final objective value: 1209
+Final objective value: 1309
+[prop_top5p] n=120 f=6 p=2 seed=42 | bins 45 et 1186 60.17s valid=True
+Final objective value: 1019
+Final objective value: 1016
+Final objective value: 1018
+Final objective value: 1036
+Final objective value: 1012
+[prop_top5p] n=120 f=6 p=2 seed=43 | bins 45 et 1012 134.52s valid=True
+Final objective value: 1119
+Final objective value: 1124
+Final objective value: 1120
+Final objective value: 1117
+Final objective value: 1117
+[prop_top5p] n=120 f=6 p=2 seed=44 | bins 45 et 1117 156.26s valid=True
+Final objective value: 1241
+Final objective value: 1241
+Final objective value: 1240
+Final objective value: 1240
+[prop_top5p] n=120 f=6 p=3 seed=42 | bins 42 et 1240 142.47s valid=True
+Final objective value: 1246
+Final objective value: 1261
+[prop_top5p] n=120 f=6 p=3 seed=43 | bins 42 et 1246 123.64s valid=True
+Final objective value: 1162
+Final objective value: 1162
+[prop_top5p] n=120 f=6 p=3 seed=44 | bins 42 et 1162 154.12s valid=True
+Final objective value: 1411
+Final objective value: 1411
+[prop_top5p] n=120 f=6 p=4 seed=42 | bins 37 et 1411 121.83s valid=True
+Final objective value: 1345
+Final objective value: 1383
+Final objective value: 1365
+Final objective value: 1373
+Final objective value: 1373
+[prop_top5p] n=120 f=6 p=4 seed=43 | bins 37 et 1345 99.34s valid=True
+Final objective value: 1402
+Final objective value: 1387
+Final objective value: 1401
+Final objective value: 1385
+Final objective value: 1373
+[prop_top5p] n=120 f=6 p=4 seed=44 | bins 37 et 1373 110.25s valid=True
