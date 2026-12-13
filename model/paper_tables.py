@@ -36,6 +36,20 @@ SOURCES = [
     ('results/v3/supp.csv', ['prop_gbff', 'rkga_b30k', 'brkga_b30k', 'obrkga_b30k'], None, 'supp'),
 ]
 
+# 같은 환경 재실행(D36): results/v3e/p0~p4. (파일 패턴, 쓸 방법, 이름 바꾸기, 실험, seed 제한)
+SOURCES_V3E = [
+    ('results/v3e/p*/exp1.csv', ['prop', 'sur_rcbs', 'sur_relaxed', 'sur_due_dev'],
+     {'prop': 'mix', 'sur_rcbs': 'rcbs', 'sur_relaxed': 'relaxed', 'sur_due_dev': 'due_dev'}, 'exp1', None),
+    ('results/v3e/p*/exp1.csv', ['prop'], None, 'exp3', [42, 43, 44]),   # 실험 3의 top-1 = 실험 1 mix의 seed 42~44
+    ('results/v3e/p*/exp3.csv', ['prop_top5p', 'gaga', 'sima_cp', 'tabu_cp', 'sima_eq', 'tabu_eq'],
+     {'prop_top5p': 'prop_top5'}, 'exp3', None),
+    ('results/v3e/p*/rules.csv', ['edd_cp', 'sst_cp', 'la_cp'], None, 'exp3', None),
+    ('results/v3e/p*/alns.csv', ['alns_cp'], None, 'ext', None),
+    ('results/v3e/p*/ext.csv', ['batc', 'batc_cp', 'cpsat120'], None, 'ext', None),
+    ('results/v3e/p*/timematch.csv', ['prop_t120', 'alns_t120'], None, 'ext', None),
+    ('results/v3e/p*/supp.csv', ['prop_gbff', 'rkga_b30k', 'brkga_b30k', 'obrkga_b30k'], None, 'supp', None),
+]
+
 LABELS = {
     'mix': 'Mid-point of RCBS and bound (proposed)', 'rcbs': 'RCBS schedule', 'relaxed': 'Relaxed bound',
     'due_dev': 'Due-date dispersion',
@@ -50,21 +64,25 @@ LABELS = {
 }
 
 
-def load(root):
+def load(root, same_env=False):
+    """same_env: D36 재실행 결과(results/v3e)만 쓴다. 모든 실행이 같은 종류의 기계라 top-5 시간은 측정값 그대로."""
+    import glob
     frames = []
-    for path, methods, rename, exp in SOURCES:
-        p = os.path.join(root, path)
-        if not os.path.exists(p):
-            continue
-        d = pd.read_csv(p, encoding='utf-8-sig')
-        d = d[d['method'].isin(methods) & d['et'].notna()].copy()
-        d['valid'] = d['valid'].astype(str).str.lower() == 'true'
-        if rename:
-            d['method'] = d['method'].replace(rename)
-        d['exp'] = exp
-        frames.append(d)
+    sources = SOURCES_V3E if same_env else [(*s, None) for s in SOURCES]
+    for pattern, methods, rename, exp, seeds in sources:
+        for p in sorted(glob.glob(os.path.join(root, pattern))):
+            d = pd.read_csv(p, encoding='utf-8-sig')
+            d = d[d['method'].isin(methods) & d['et'].notna()].copy()
+            if seeds is not None:
+                d = d[d['seed'].isin(seeds)]
+            d['valid'] = d['valid'].astype(str).str.lower() == 'true'
+            if rename:
+                d['method'] = d['method'].replace(rename)
+            d['exp'] = exp
+            frames.append(d)
     d = pd.concat(frames, ignore_index=True)
-    d = _top5_time(d)
+    if not same_env:
+        d = _top5_time(d)
     d['score'] = d['bins'] * BIG + d['et']
     ok = d[d['valid']]
     best = ok.loc[ok.groupby(KEY)['score'].idxmin(), KEY + ['bins', 'et']].rename(
@@ -197,7 +215,7 @@ def _p(p):
     return '< 0.001' if p < 0.001 else f'{p:.3f}'
 
 
-def appendix(d, root):
+def appendix(d, root, same_env=False):
     """부록 표 A1(쌍별 비교)과 A2(Friedman). 본문 검정값은 모두 여기로."""
     lab = lambda m: LABELS.get(m, m)
     e1 = d[d.exp == 'exp1']
@@ -222,9 +240,12 @@ def appendix(d, root):
         for c, better, same, worse, p, ph in pairwise(dd, ref, methods):
             out.append(f'| {name} | {lab(ref)} | {lab(c)} | {better} | {same} | {worse} | {_p(ph)} |')
         # 실험 2b(실험 1 다음): 같은 seed의 실행 쌍 (top-5 10초씩 vs top-1 10초), 인스턴스 평균
-        path = os.path.join(root, 'results/v3/exp2b_cp.csv')
-        if i == 0 and os.path.exists(path):
-            b = pd.read_csv(path, encoding='utf-8-sig').drop_duplicates(['n', 'f', 'problem', 'seed'])
+        import glob
+        paths = sorted(glob.glob(os.path.join(root, 'results/v3e/p*/exp2b_cp.csv' if same_env
+                                              else 'results/v3/exp2b_cp.csv')))
+        if i == 0 and paths:
+            b = pd.concat([pd.read_csv(x, encoding='utf-8-sig') for x in paths]).drop_duplicates(
+                ['n', 'f', 'problem', 'seed'])
             per = b.groupby(KEY)[['k1', 'top5']].mean()
             diff = per.k1 - per.top5
             p = stats.wilcoxon(per.top5, per.k1).pvalue
@@ -252,8 +273,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', default=None)
     parser.add_argument('--root', default=ROOT)
+    parser.add_argument('--same-env', action='store_true', help='D36 재실행 결과(results/v3e)만 사용')
     args = parser.parse_args()
-    d = load(args.root)
+    d = load(args.root, args.same_env)
     counts = d.groupby('method').agg(runs=('seed', 'size'), valid=('valid', 'sum'))
     out = ['# Paper tables (v3, mix)', '', 'Runs per method (valid / total): '
            + ', '.join(f'{m} {int(r.valid)}/{int(r.runs)}' for m, r in counts.iterrows()), '']
@@ -276,7 +298,7 @@ def main():
             tests(lit, 'prop_top5', ['prop_top5', 'alns_cp', 'cpsat120', 'batc_cp']), '',
             '### Time-matched (120 s in total)', '',
             tests(lit, 'prop_t120', ['prop_t120', 'alns_t120', 'cpsat120']), '']
-    out += [appendix(d, args.root), '']
+    out += [appendix(d, args.root, args.same_env), '']
     text = '\n'.join(out)
     print(text)
     if args.out:
