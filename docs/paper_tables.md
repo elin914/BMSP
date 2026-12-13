@@ -96,3 +96,44 @@ Runs per method (valid / total): alns_cp 90/90, alns_t120 30/30, batc 30/30, bat
 | alns_t120 | 7/3/0 | 6/0/4 | 6/0/4 |
 | cpsat120 | 0/6/4 | 8/0/2 | 10/0/0 |
 
+## Table A1. Pairwise comparisons on the 30 instance means
+
+| Experiment | Method | Compared with | Better | Equal | Worse | Holm-adjusted $p$ |
+|---|---|---|---|---|---|---|
+| Experiment 1 (Table 4) | Mid-point of RCBS and bound (proposed) | RCBS schedule | 20 | 4 | 6 | 0.006 |
+| Experiment 1 (Table 4) | Mid-point of RCBS and bound (proposed) | Relaxed bound | 23 | 1 | 6 | 0.006 |
+| Experiment 1 (Table 4) | Mid-point of RCBS and bound (proposed) | Due-date dispersion | 28 | 1 | 1 | < 0.001 |
+| Experiment 2b (Section 5.4) | Best five groupings, 10 s each | Best grouping, 10 s | 25 | 5 | 0 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-5 | Framework, top-1 | 24 | 5 | 1 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-5 | SA + CP, equal budget | 19 | 3 | 8 | 0.194 |
+| Experiment 3 (Table 5) | Framework, top-5 | Tabu search + CP, equal budget | 27 | 0 | 3 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-5 | SA + CP | 26 | 2 | 2 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-5 | Tabu search + CP | 29 | 1 | 0 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-5 | GA–GA (no CP) | 30 | 0 | 0 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-5 | Largest area + CP | 30 | 0 | 0 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-5 | EDD + CP | 29 | 0 | 1 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-5 | Smallest slack + CP | 30 | 0 | 0 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-1 | GA–GA (no CP) | 29 | 1 | 0 | < 0.001 |
+| Experiment 3 (Table 5) | Framework, top-1 | SA + CP, equal budget | 12 | 8 | 10 | 0.733 |
+| Experiment 3 (Table 5) | Framework, top-1 | Tabu search + CP, equal budget | 20 | 3 | 7 | 0.003 |
+| Literature (Table 7) | Framework, top-5 | ALNS + CP, same budget | 19 | 2 | 9 | 0.295 |
+| Literature (Table 7) | Framework, top-5 | CP-SAT model, 120 s | 18 | 4 | 8 | 0.002 |
+| Literature (Table 7) | Framework, top-5 | BATC + CP | 30 | 0 | 0 | < 0.001 |
+| Literature, 120 s (Table 7) | Framework, 120 s | ALNS + CP, 120 s | 19 | 3 | 8 | 0.059 |
+| Literature, 120 s (Table 7) | Framework, 120 s | CP-SAT model, 120 s | 18 | 6 | 6 | < 0.001 |
+| Section 5.8 | HBFF packing | Space-first packing | 19 | 6 | 5 | 0.002 |
+| Section 5.8 | BRKGA | OBRKGA | 15 | 6 | 9 | 0.130 |
+| Section 5.8 | BRKGA | RKGA | 20 | 8 | 2 | < 0.001 |
+
+Better / equal / worse: number of instances on which the method in the second column has a lexicographically better / equal / worse mean solution than the method in the third column. Two-sided Wilcoxon signed-rank tests; Holm adjustment within each block of rows with the same method.
+
+## Table A2. Friedman tests on the 30 instance means
+
+| Experiment | Methods | $\chi^2$ | $p$ | Mean ranks |
+|---|---|---|---|---|
+| Experiment 1 | 4 | 44.2 | < 0.001 | Mid-point of RCBS and bound (proposed) 1.53; RCBS schedule 2.23; Relaxed bound 2.57; Due-date dispersion 3.67 |
+| Experiment 3 | 10 | 210.9 | < 0.001 | Framework, top-5 1.68; SA + CP, equal budget 2.78; Framework, top-1 3.13; Tabu search + CP, equal budget 4.55; SA + CP 5.10; Tabu search + CP 5.53; GA–GA (no CP) 5.87; Largest area + CP 7.70; EDD + CP 9.20; Smallest slack + CP 9.45 |
+| Literature | 4 | 54.3 | < 0.001 | Framework, top-5 1.67; ALNS + CP, same budget 2.15; CP-SAT model, 120 s 2.25; BATC + CP 3.93 |
+| Literature, 120 s | 3 | 8.1 | 0.017 | Framework, 120 s 1.62; ALNS + CP, 120 s 2.08; CP-SAT model, 120 s 2.30 |
+| Genetic algorithms (Section 5.8) | 3 | 16.5 | < 0.001 | BRKGA 1.60; OBRKGA 1.88; RKGA 2.52 |
+

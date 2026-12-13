@@ -45,6 +45,8 @@ LABELS = {
     'sst_cp': 'Smallest slack + CP',
     'batc': 'BATC dispatching', 'batc_cp': 'BATC + CP', 'alns_cp': 'ALNS + CP, same budget',
     'alns_t120': 'ALNS + CP, 120 s', 'cpsat120': 'CP-SAT model, 120 s', 'prop_t120': 'Framework, 120 s',
+    'hbff': 'HBFF packing', 'prop_gbff': 'Space-first packing', 'brkga_b30k': 'BRKGA', 'obrkga_b30k': 'OBRKGA',
+    'rkga_b30k': 'RKGA',
 }
 
 
@@ -168,6 +170,84 @@ def tests(d, ref, methods):
     return '\n'.join(out + lines)
 
 
+def pairwise(d, ref, methods):
+    """ref 대 각 방법: 인스턴스 평균(배치 수 우선, 그다음 E/T) 기준 ref가 나은/같은/나쁜 인스턴스 수, Wilcoxon p, Holm 보정 p"""
+    per = d[d.method.isin(methods)].groupby(KEY + ['method'])['score'].mean().unstack('method').dropna()
+    rows = []
+    for c in [m for m in methods if m != ref and m in per]:
+        diff = per[c] - per[ref]
+        p = stats.wilcoxon(per[ref], per[c]).pvalue if (diff != 0).any() else 1.0
+        rows.append([c, int((diff > 0).sum()), int((diff == 0).sum()), int((diff < 0).sum()), p])
+    order = sorted(range(len(rows)), key=lambda i: rows[i][4])
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, min(1.0, (len(rows) - rank) * rows[i][4]))
+        rows[i].append(running)
+    return rows
+
+
+def friedman(d, methods):
+    per = d[d.method.isin(methods)].groupby(KEY + ['method'])['score'].mean().unstack('method').dropna()
+    stat, p = stats.friedmanchisquare(*[per[c] for c in per.columns])
+    ranks = per.rank(axis=1).mean().sort_values()
+    return stat, p, per.shape[0], ranks
+
+
+def _p(p):
+    return '< 0.001' if p < 0.001 else f'{p:.3f}'
+
+
+def appendix(d, root):
+    """부록 표 A1(쌍별 비교)과 A2(Friedman). 본문 검정값은 모두 여기로."""
+    lab = lambda m: LABELS.get(m, m)
+    e1 = d[d.exp == 'exp1']
+    e3 = d[d.exp == 'exp3']
+    lit = d[d.method.isin(['prop_top5', 'prop_t120', 'alns_cp', 'alns_t120', 'cpsat120', 'batc_cp'])]
+    sp = d[((d.exp == 'exp3') & (d.method == 'prop')) | (d.method == 'prop_gbff')].copy()
+    sp['method'] = sp['method'].replace({'prop': 'hbff'})
+    ga = d[d.method.isin(['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'])]
+    blocks = [
+        ('Experiment 1 (Table 4)', e1, 'mix', ['mix', 'rcbs', 'relaxed', 'due_dev']),
+        ('Experiment 3 (Table 5)', e3, 'prop_top5', ['prop_top5', 'prop', 'sima_eq', 'tabu_eq', 'sima_cp', 'tabu_cp',
+                                                    'gaga', 'la_cp', 'edd_cp', 'sst_cp']),
+        ('Experiment 3 (Table 5)', e3, 'prop', ['prop', 'gaga', 'sima_eq', 'tabu_eq']),
+        ('Literature (Table 7)', lit, 'prop_top5', ['prop_top5', 'alns_cp', 'cpsat120', 'batc_cp']),
+        ('Literature, 120 s (Table 7)', lit, 'prop_t120', ['prop_t120', 'alns_t120', 'cpsat120']),
+        ('Section 5.8', sp, 'hbff', ['hbff', 'prop_gbff']),
+        ('Section 5.8', ga, 'brkga_b30k', ['brkga_b30k', 'obrkga_b30k', 'rkga_b30k']),
+    ]
+    out = ['## Table A1. Pairwise comparisons on the 30 instance means', '',
+           '| Experiment | Method | Compared with | Better | Equal | Worse | Holm-adjusted $p$ |', '|---|---|---|---|---|---|---|']
+    for i, (name, dd, ref, methods) in enumerate(blocks):
+        for c, better, same, worse, p, ph in pairwise(dd, ref, methods):
+            out.append(f'| {name} | {lab(ref)} | {lab(c)} | {better} | {same} | {worse} | {_p(ph)} |')
+        # 실험 2b(실험 1 다음): 같은 seed의 실행 쌍 (top-5 10초씩 vs top-1 10초), 인스턴스 평균
+        path = os.path.join(root, 'results/v3/exp2b_cp.csv')
+        if i == 0 and os.path.exists(path):
+            b = pd.read_csv(path, encoding='utf-8-sig').drop_duplicates(['n', 'f', 'problem', 'seed'])
+            per = b.groupby(KEY)[['k1', 'top5']].mean()
+            diff = per.k1 - per.top5
+            p = stats.wilcoxon(per.top5, per.k1).pvalue
+            out.append(f'| Experiment 2b (Section 5.4) | Best five groupings, 10 s each | Best grouping, 10 s | '
+                       f'{int((diff > 0).sum())} | {int((diff == 0).sum())} | {int((diff < 0).sum())} | {_p(p)} |')
+    out += ['', 'Better / equal / worse: number of instances on which the method in the second column has a '
+            'lexicographically better / equal / worse mean solution than the method in the third column. '
+            'Two-sided Wilcoxon signed-rank tests; Holm adjustment within each block of rows with the same method.', '',
+            '## Table A2. Friedman tests on the 30 instance means', '',
+            '| Experiment | Methods | $\\chi^2$ | $p$ | Mean ranks |', '|---|---|---|---|---|']
+    fr = [('Experiment 1', e1, ['mix', 'rcbs', 'relaxed', 'due_dev']),
+          ('Experiment 3', e3, ['prop_top5', 'prop', 'gaga', 'sima_cp', 'tabu_cp', 'sima_eq', 'tabu_eq', 'la_cp',
+                                'edd_cp', 'sst_cp']),
+          ('Literature', lit, ['prop_top5', 'alns_cp', 'cpsat120', 'batc_cp']),
+          ('Literature, 120 s', lit, ['prop_t120', 'alns_t120', 'cpsat120']),
+          ('Genetic algorithms (Section 5.8)', ga, ['brkga_b30k', 'obrkga_b30k', 'rkga_b30k'])]
+    for name, dd, methods in fr:
+        stat, p, k, ranks = friedman(dd, methods)
+        out.append(f'| {name} | {len(methods)} | {stat:.1f} | {_p(p)} | '
+                   + '; '.join(f'{lab(m)} {r:.2f}' for m, r in ranks.items()) + ' |')
+    return '\n'.join(out)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', default=None)
@@ -196,6 +276,7 @@ def main():
             tests(lit, 'prop_top5', ['prop_top5', 'alns_cp', 'cpsat120', 'batc_cp']), '',
             '### Time-matched (120 s in total)', '',
             tests(lit, 'prop_t120', ['prop_t120', 'alns_t120', 'cpsat120']), '']
+    out += [appendix(d, args.root), '']
     text = '\n'.join(out)
     print(text)
     if args.out:
