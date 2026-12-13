@@ -30,6 +30,9 @@ def _style(ax):
     ax.set_axisbelow(True)
 
 
+SAME_ENV = False   # --same-env: D36 재실행(results/v3e/all) 결과로 그림
+
+
 def fig_exp1(parts, out):
     """실험 1: 1단계 평가 방식별 E/T RPD (BKS 기준, BKS 배치 수에 도달한 실행).
     parts = [(csv 경로, {원래 방법 이름: 그림 이름})]. v3 결과가 있으면 표 4와 같은 BKS(paper_tables.load:
@@ -46,7 +49,7 @@ def fig_exp1(parts, out):
     best = d.loc[d.groupby(key)['score'].idxmin(), key + ['bins', 'et']].rename(columns={'bins': 'bb', 'et': 'be'})
     if 'mix' in set(d.method):
         from paper_tables import load
-        allruns = load(ROOT)
+        allruns = load(ROOT, SAME_ENV)
         best = allruns.groupby(key)[['bks_bins', 'bks_et']].first().reset_index().rename(
             columns={'bks_bins': 'bb', 'bks_et': 'be'})
     d = d.merge(best, on=key)
@@ -162,7 +165,31 @@ def _first(*paths):
     return None
 
 
+def main_same_env():
+    """D36 재실행 결과(먼저 model/merge_v3e.py로 results/v3e/all을 만든다)"""
+    global SAME_ENV
+    SAME_ENV = True
+    os.makedirs(OUT, exist_ok=True)
+    a = lambda name: _first(f'results/v3e/all/{name}.csv')
+    made = []
+    if a('exp1'):
+        fig_exp1([(a('exp1'), {'prop': 'mix', 'sur_rcbs': 'rcbs', 'sur_relaxed': 'relaxed', 'sur_due_dev': 'due_dev'})],
+                 os.path.join(OUT, 'fig_exp1_rpd.png'))
+        made.append('fig_exp1_rpd.png')
+    if a('exp2_cp'):
+        fig_cp_split(a('exp2_cp'), os.path.join(OUT, 'fig_cp_split.png'), a('exp2b_cp'))
+        fig_cp_gain([a('exp2_cp')], os.path.join(OUT, 'fig_cp_gain.png'))
+        made += ['fig_cp_split.png', 'fig_cp_gain.png']
+    if a('exp2_cp_candidates'):
+        fig_cp_rank(a('exp2_cp_candidates'), os.path.join(OUT, 'fig_cp_rank.png'))
+        made.append('fig_cp_rank.png')
+    print('그림 (results/v3e/all):', made)
+
+
 def main():
+    import sys
+    if '--same-env' in sys.argv:
+        return main_same_env()
     os.makedirs(OUT, exist_ok=True)
     made = []
     exp1_v2 = _first('results/v2/exp1.csv')
