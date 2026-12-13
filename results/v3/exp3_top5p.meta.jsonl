@@ -1,0 +1,1 @@
+{"commit": "168d532", "started": "2026-12-13T12:10:29", "methods": ["prop_top5p"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0, 1, 2, 3, 4], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}

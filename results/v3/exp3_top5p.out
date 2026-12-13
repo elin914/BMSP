@@ -1,0 +1,132 @@
+Final objective value: 120
+Final objective value: 117
+Final objective value: 121
+Final objective value: 123
+Final objective value: 120
+[prop_top5p] n=30 f=3 p=0 seed=42 | bins 11 et 117 5.28s valid=True
+Final objective value: 117
+Final objective value: 121
+Final objective value: 120
+Final objective value: 123
+Final objective value: 123
+[prop_top5p] n=30 f=3 p=0 seed=43 | bins 11 et 117 4.97s valid=True
+Final objective value: 117
+Final objective value: 123
+Final objective value: 121
+Final objective value: 120
+Final objective value: 117
+[prop_top5p] n=30 f=3 p=0 seed=44 | bins 11 et 117 4.72s valid=True
+Final objective value: 36
+Final objective value: 36
+Final objective value: 37
+Final objective value: 37
+Final objective value: 36
+[prop_top5p] n=30 f=3 p=1 seed=42 | bins 10 et 36 9.58s valid=True
+Final objective value: 37
+Final objective value: 37
+Final objective value: 33
+Final objective value: 37
+Final objective value: 39
+[prop_top5p] n=30 f=3 p=1 seed=43 | bins 10 et 33 5.95s valid=True
+Final objective value: 33
+Final objective value: 37
+Final objective value: 38
+Final objective value: 39
+Final objective value: 35
+[prop_top5p] n=30 f=3 p=1 seed=44 | bins 10 et 33 5.99s valid=True
+Final objective value: 83
+Final objective value: 81
+Final objective value: 85
+Final objective value: 91
+Final objective value: 82
+[prop_top5p] n=30 f=3 p=2 seed=42 | bins 14 et 81 5.78s valid=True
+Final objective value: 83
+Final objective value: 81
+Final objective value: 91
+Final objective value: 85
+Final objective value: 82
+[prop_top5p] n=30 f=3 p=2 seed=43 | bins 14 et 81 4.82s valid=True
+Final objective value: 91
+Final objective value: 83
+Final objective value: 81
+Final objective value: 85
+Final objective value: 82
+[prop_top5p] n=30 f=3 p=2 seed=44 | bins 14 et 81 5.59s valid=True
+Final objective value: 117
+Final objective value: 119
+[prop_top5p] n=30 f=3 p=3 seed=42 | bins 12 et 117 10.06s valid=True
+Final objective value: 117
+Final objective value: 119
+Final objective value: 121
+Final objective value: 117
+Final objective value: 119
+[prop_top5p] n=30 f=3 p=3 seed=43 | bins 12 et 117 6.87s valid=True
+Final objective value: 117
+Final objective value: 119
+Final objective value: 117
+Final objective value: 121
+Final objective value: 119
+[prop_top5p] n=30 f=3 p=3 seed=44 | bins 12 et 117 6.63s valid=True
+Final objective value: 70
+Final objective value: 68
+Final objective value: 68
+Final objective value: 68
+Final objective value: 70
+[prop_top5p] n=30 f=3 p=4 seed=42 | bins 8 et 68 3.88s valid=True
+Final objective value: 68
+Final objective value: 68
+Final objective value: 70
+Final objective value: 68
+Final objective value: 70
+[prop_top5p] n=30 f=3 p=4 seed=43 | bins 8 et 68 3.79s valid=True
+Final objective value: 68
+Final objective value: 68
+Final objective value: 70
+Final objective value: 68
+Final objective value: 70
+[prop_top5p] n=30 f=3 p=4 seed=44 | bins 8 et 68 3.71s valid=True
+Final objective value: 73
+Final objective value: 75
+Final objective value: 69
+Final objective value: 75
+Final objective value: 73
+[prop_top5p] n=30 f=6 p=0 seed=42 | bins 12 et 69 5.05s valid=True
+Final objective value: 73
+Final objective value: 75
+Final objective value: 69
+Final objective value: 73
+Final objective value: 75
+[prop_top5p] n=30 f=6 p=0 seed=43 | bins 12 et 69 4.73s valid=True
+Final objective value: 73
+Final objective value: 75
+Final objective value: 69
+Final objective value: 73
+Final objective value: 75
+[prop_top5p] n=30 f=6 p=0 seed=44 | bins 12 et 69 5.87s valid=True
+Final objective value: 69
+Final objective value: 67
+Final objective value: 68
+Final objective value: 66
+Final objective value: 65
+[prop_top5p] n=30 f=6 p=1 seed=42 | bins 12 et 65 5.27s valid=True
+Final objective value: 69
+Final objective value: 67
+Final objective value: 68
+Final objective value: 65
+Final objective value: 66
+[prop_top5p] n=30 f=6 p=1 seed=43 | bins 12 et 65 5.44s valid=True
+Final objective value: 69
+Final objective value: 67
+Final objective value: 68
+Final objective value: 65
+Final objective value: 66
+[prop_top5p] n=30 f=6 p=1 seed=44 | bins 12 et 65 5.08s valid=True
+Final objective value: 94
+[prop_top5p] n=30 f=6 p=2 seed=42 | bins 15 et 94 7.24s valid=True
+Final objective value: 94
+Final objective value: 94
+Final objective value: 96
+Final objective value: 94
+[prop_top5p] n=30 f=6 p=2 seed=43 | bins 15 et 94 8.77s valid=True
+Final objective value: 94
+[prop_top5p] n=30 f=6 p=2 seed=44 | bins 15 et 94 7.78s valid=True
