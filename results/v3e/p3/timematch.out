@@ -1,0 +1,12 @@
+[prop_t120] n=30 f=3 p=3 seed=42 | bins 12 et 117 6.74s valid=True
+[alns_t120] n=30 f=3 p=3 seed=42 | bins 12 et 117 14.16s valid=True
+[prop_t120] n=30 f=6 p=3 seed=42 | bins 15 et 84 7.34s valid=True
+[alns_t120] n=30 f=6 p=3 seed=42 | bins 15 et 104 16.52s valid=True
+[prop_t120] n=60 f=3 p=3 seed=42 | bins 26 et 580 120.26s valid=True
+[alns_t120] n=60 f=3 p=3 seed=42 | bins 26 et 598 95.28s valid=True
+[prop_t120] n=60 f=6 p=3 seed=42 | bins 28 et 377 120.84s valid=True
+[alns_t120] n=60 f=6 p=3 seed=42 | bins 28 et 377 74.96s valid=True
+[prop_t120] n=120 f=3 p=3 seed=42 | bins 42 et 1210 120.19s valid=True
+[alns_t120] n=120 f=3 p=3 seed=42 | bins 42 et 1229 120.02s valid=True
+[prop_t120] n=120 f=6 p=3 seed=42 | bins 42 et 1240 120.06s valid=True
+[alns_t120] n=120 f=6 p=3 seed=42 | bins 42 et 1174 120.02s valid=True

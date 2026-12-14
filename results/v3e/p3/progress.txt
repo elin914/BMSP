@@ -9,3 +9,5 @@
 [02:46:05] done alns
 [02:46:07] start ext
 [02:59:32] done ext
+[02:59:34] start timematch
+[03:15:15] done timematch

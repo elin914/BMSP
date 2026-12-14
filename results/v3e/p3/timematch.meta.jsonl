@@ -1,0 +1,1 @@
+{"commit": "3c9dd13", "started": "2026-12-14T02:59:35", "methods": ["prop_t120", "alns_t120"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [3], "seeds": 1, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
