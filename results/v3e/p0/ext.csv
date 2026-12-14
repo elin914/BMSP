@@ -1,0 +1,19 @@
+﻿n,f,problem,method,seed,bins,et,P1_time,p2_time,total_time,P1_bins,P1_fitness,n_eval,n_gen,cp_status,n_cands,p2_seq,valid,commit,fitness
+30,3,0,batc,42,13,181,0.16,0,0.16,13,181,,,"(0.5, 0.5, 10, inf, False)",,,True,e0c7e4a,mix
+30,3,0,batc_cp,42,12,132,1.22,0.28,1.5,12,196,,,Optimal,,,True,e0c7e4a,mix
+30,3,0,cpsat120,42,11,115,120.02,0,120.02,13,59,,,OPTIMAL/FEASIBLE,,,True,e0c7e4a,mix
+30,6,0,batc,42,12,131,0.15,0,0.15,12,131,,,"(1.0, 1, 10, inf, False)",,,True,e0c7e4a,mix
+30,6,0,batc_cp,42,12,84,1.13,0.15,1.28,12,131,,,Optimal,,,True,e0c7e4a,mix
+30,6,0,cpsat120,42,12,67,120.1,0,120.1,12,24,,,OPTIMAL/FEASIBLE,,,True,e0c7e4a,mix
+60,3,0,batc,42,26,712,0.34,0,0.34,26,712,,,"(0.5, 0.5, 10, inf, False)",,,True,e0c7e4a,mix
+60,3,0,batc_cp,42,25,607,2.82,10.01,12.83,25,933,,,Feasible,,,True,e0c7e4a,mix
+60,3,0,cpsat120,42,25,416,120.02,0,120.02,26,13,,,FEASIBLE/FEASIBLE,,,True,e0c7e4a,mix
+60,6,0,batc,42,27,653,0.47,0,0.47,27,653,,,"(2.0, 1, 10, inf, False)",,,True,e0c7e4a,mix
+60,6,0,batc_cp,42,27,413,3.62,10.01,13.63,27,645,,,Feasible,,,True,e0c7e4a,mix
+60,6,0,cpsat120,42,25,417,120.02,0,120.02,27,18,,,FEASIBLE/FEASIBLE,,,True,e0c7e4a,mix
+120,3,0,batc,42,44,2996,0.7,0,0.7,44,2996,,,"(3.0, 2, 15, inf, False)",,,True,e0c7e4a,mix
+120,3,0,batc_cp,42,44,1506,5.46,10.01,15.47,44,2567,,,Feasible,,,True,e0c7e4a,mix
+120,3,0,cpsat120,42,,,60.08,0,60.08,44,,,,UNKNOWN/,,,False,e0c7e4a,mix
+120,6,0,batc,42,48,2028,1.08,0,1.08,48,2028,,,"(1.0, 2, 10, inf, False)",,,True,e0c7e4a,mix
+120,6,0,batc_cp,42,48,1244,8.88,10.01,18.89,48,2008,,,Feasible,,,True,e0c7e4a,mix
+120,6,0,cpsat120,42,45,1417,120.05,0,120.05,48,18,,,FEASIBLE/FEASIBLE,,,True,e0c7e4a,mix

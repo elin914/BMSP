@@ -1,0 +1,1 @@
+{"commit": "1c9046d", "started": "2026-12-14T01:55:10", "methods": ["alns_cp"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
