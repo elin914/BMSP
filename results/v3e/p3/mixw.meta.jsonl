@@ -1,0 +1,1 @@
+{"commit": "d396d6c", "started": "2026-12-14T03:39:57", "methods": ["sur_mix25", "sur_mix75"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [3], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
