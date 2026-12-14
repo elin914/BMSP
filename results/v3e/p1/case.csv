@@ -1,0 +1,7 @@
+﻿window,days,seed,jobs,bins,P1_time,rcbs_et,rcbs_violations,k1_et,k1_status,k1_time,top5_et,top5_best_rank,top5_n_cands,top5_time,valid,commit,fitness,ga_fitness,top5_optimal,top5_wall
+2013-04-01,60,42,118,11,12.14,555,21,618,Optimal,0.1,618,0,5,0.3,True,4b11821,mix,555,5,0.1
+2013-04-01,60,43,118,11,12.04,547,22,611,Optimal,0.1,611,0,5,0.3,True,4b11821,mix,547,5,0.1
+2013-04-01,60,44,118,11,12.14,569,22,631,Optimal,0.0,631,0,5,0.2,True,4b11821,mix,569,5,0.1
+2013-05-01,60,42,125,12,13.5,941,22,1253,Optimal,0.2,1183,1,5,0.8,True,4b11821,mix,941,5,0.4
+2013-05-01,60,43,125,12,13.7,838,22,1118,Optimal,0.1,1118,0,5,0.5,True,4b11821,mix,838,5,0.2
+2013-05-01,60,44,125,12,49.68,362,22,443,Optimal,0.1,443,0,5,0.7,True,4b11821,mix,362,5,0.3
