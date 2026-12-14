@@ -5,3 +5,5 @@
 [01:41:28] done exp3
 [01:41:30] start rules
 [01:43:32] done rules
+[01:43:35] start alns
+[02:35:32] done alns
