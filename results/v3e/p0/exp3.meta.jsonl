@@ -1,0 +1,2 @@
+{"commit": "be57736", "started": "2026-12-14T00:26:05", "methods": ["prop_top5p", "gaga", "sima_cp", "tabu_cp", "sima_eq", "tabu_eq"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
+{"commit": "be57736", "started": "2026-12-14T01:19:18", "methods": ["prop_top5p", "gaga", "sima_cp", "tabu_cp", "sima_eq", "tabu_eq"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [0], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
