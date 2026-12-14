@@ -1,0 +1,18 @@
+[exp2] n=30 f=3 p=1 seed=42 | P1 5.95s bins 10 cands 10 | rcbs 38 k1 36 old 36 2x 36 top5 36 top10 33 | rho 0.743 valid=True
+[exp2] n=30 f=3 p=1 seed=43 | P1 4.38s bins 10 cands 10 | rcbs 39 k1 37 old 37 2x 37 top5 33 top10 33 | rho -0.146 valid=True
+[exp2] n=30 f=3 p=1 seed=44 | P1 4.71s bins 10 cands 10 | rcbs 39 k1 33 old 33 2x 33 top5 33 top10 33 | rho 0.354 valid=True
+[exp2] n=30 f=6 p=1 seed=42 | P1 2.55s bins 12 cands 8 | rcbs 76 k1 69 old 69 2x 69 top5 65 top10 65 | rho -0.078 valid=True
+[exp2] n=30 f=6 p=1 seed=43 | P1 2.28s bins 12 cands 8 | rcbs 76 k1 69 old 69 2x 69 top5 65 top10 65 | rho -0.078 valid=True
+[exp2] n=30 f=6 p=1 seed=44 | P1 2.4s bins 12 cands 10 | rcbs 76 k1 69 old 69 2x 69 top5 65 top10 65 | rho 0.05 valid=True
+[exp2] n=60 f=3 p=1 seed=42 | P1 12.77s bins 21 cands 10 | rcbs 205 k1 176 old 176 2x 176 top5 167 top10 167 | rho -0.504 valid=True
+[exp2] n=60 f=3 p=1 seed=43 | P1 21.35s bins 21 cands 8 | rcbs 185 k1 175 old 175 2x 175 top5 170 top10 170 | rho -0.39 valid=True
+[exp2] n=60 f=3 p=1 seed=44 | P1 20.19s bins 21 cands 10 | rcbs 196 k1 169 old 169 2x 168 top5 169 top10 169 | rho 0.237 valid=True
+[exp2] n=60 f=6 p=1 seed=42 | P1 12.93s bins 24 cands 10 | rcbs 308 k1 223 old 221 2x 223 top5 223 top10 222 | rho -0.09 valid=True
+[exp2] n=60 f=6 p=1 seed=43 | P1 11.46s bins 24 cands 10 | rcbs 309 k1 224 old 222 2x 224 top5 222 top10 221 | rho 0.552 valid=True
+[exp2] n=60 f=6 p=1 seed=44 | P1 12.56s bins 24 cands 10 | rcbs 309 k1 224 old 222 2x 224 top5 223 top10 222 | rho -0.302 valid=True
+[exp2] n=120 f=3 p=1 seed=42 | P1 70.09s bins 40 cands 10 | rcbs 795 k1 505 old 531 2x 505 top5 514 top10 514 | rho 0.468 valid=True
+[exp2] n=120 f=3 p=1 seed=43 | P1 70.32s bins 40 cands 10 | rcbs 762 k1 539 old 539 2x 539 top5 528 top10 528 | rho -0.037 valid=True
+[exp2] n=120 f=3 p=1 seed=44 | P1 87.03s bins 40 cands 3 | rcbs 712 k1 518 old 518 2x 518 top5 483 top10 483 | rho -1.0 valid=True
+[exp2] n=120 f=6 p=1 seed=42 | P1 74.28s bins 41 cands 2 | rcbs 962 k1 685 old 715 2x 684 top5 686 top10 686 | rho  valid=True
+[exp2] n=120 f=6 p=1 seed=43 | P1 79.47s bins 41 cands 2 | rcbs 944 k1 734 old 743 2x 734 top5 720 top10 720 | rho  valid=True
+[exp2] n=120 f=6 p=1 seed=44 | P1 57.25s bins 41 cands 10 | rcbs 1037 k1 759 old 803 2x 751 top5 745 top10 745 | rho -0.208 valid=True

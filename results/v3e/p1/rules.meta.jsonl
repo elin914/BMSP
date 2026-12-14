@@ -1,0 +1,1 @@
+{"commit": "40c5111", "started": "2026-12-14T01:37:02", "methods": ["edd_cp", "sst_cp", "la_cp"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [1], "seeds": 10, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
