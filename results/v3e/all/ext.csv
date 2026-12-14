@@ -1,0 +1,37 @@
+﻿n,f,problem,method,seed,bins,et,P1_time,p2_time,total_time,P1_bins,P1_fitness,n_eval,n_gen,cp_status,n_cands,p2_seq,valid,commit,fitness
+30,3,1,batc,42,12,61,0.09,0.0,0.09,12,61,,,"(0.5, 0.5, 10, inf, False)",,,True,f82672e,mix
+30,3,1,batc_cp,42,12,37,0.73,0.18,0.91,12,55,,,Optimal,,,True,f82672e,mix
+30,3,1,cpsat120,42,10,27,120.01,0.0,120.01,12,25,,,OPTIMAL/FEASIBLE,,,True,f82672e,mix
+30,6,1,batc,42,14,81,0.14,0.0,0.14,14,81,,,"(0.5, 0.5, 10, inf, False)",,,True,f82672e,mix
+30,6,1,batc_cp,42,14,64,1.04,3.89,4.93,14,81,,,Optimal,,,True,f82672e,mix
+30,6,1,cpsat120,42,12,65,120.02,0.0,120.02,14,52,,,OPTIMAL/FEASIBLE,,,True,f82672e,mix
+60,3,1,batc,42,23,323,0.26,0.0,0.26,23,323,,,"(1.5, 1, 10, inf, False)",,,True,f82672e,mix
+60,3,1,batc_cp,42,23,209,2.28,10.01,12.29,23,323,,,Feasible,,,True,f82672e,mix
+60,3,1,cpsat120,42,21,163,120.01,0.0,120.01,23,23,,,FEASIBLE/FEASIBLE,,,True,f82672e,mix
+60,6,1,batc,42,25,391,0.38,0.0,0.38,25,391,,,"(4.0, 1, 10, inf, False)",,,True,f82672e,mix
+60,6,1,batc_cp,42,25,340,3.17,10.01,13.18,25,391,,,Feasible,,,True,f82672e,mix
+60,6,1,cpsat120,42,24,223,120.02,0.0,120.02,25,25,,,FEASIBLE/FEASIBLE,,,True,f82672e,mix
+120,3,1,batc,42,42,1188,0.52,0.0,0.52,42,1188,,,"(2.0, 2, 15, inf, False)",,,True,f82672e,mix
+120,3,1,batc_cp,42,42,606,4.13,10.03,14.16,42,1188,,,Feasible,,,True,f82672e,mix
+120,3,1,cpsat120,42,40,1016,120.02,0.0,120.02,42,20,,,FEASIBLE/FEASIBLE,,,True,f82672e,mix
+120,6,1,batc,42,47,1336,0.99,0.0,0.99,47,1336,,,"(1.0, 1, 15, inf, False)",,,True,f82672e,mix
+120,6,1,batc_cp,42,46,895,7.92,10.01,17.93,46,1631,,,Feasible,,,True,f82672e,mix
+120,6,1,cpsat120,42,41,1051,120.03,0.0,120.03,47,15,,,FEASIBLE/FEASIBLE,,,True,f82672e,mix
+30,3,4,batc,42,9,84,0.11,0.0,0.11,9,84,,,"(1.0, 1, 10, inf, False)",,,True,981dc88,mix
+30,3,4,batc_cp,42,9,79,0.87,0.06,0.93,9,84,,,Optimal,,,True,981dc88,mix
+30,3,4,cpsat120,42,8,68,94.94,0.0,94.94,9,68,,,OPTIMAL/OPTIMAL,,,True,981dc88,mix
+30,6,4,batc,42,11,119,0.16,0.0,0.16,11,119,,,"(0.5, 1, 10, inf, False)",,,True,981dc88,mix
+30,6,4,batc_cp,42,11,112,1.16,0.2,1.36,11,119,,,Optimal,,,True,981dc88,mix
+30,6,4,cpsat120,42,10,112,120.01,0.0,120.01,11,71,,,OPTIMAL/FEASIBLE,,,True,981dc88,mix
+60,3,4,batc,42,21,443,0.23,0.0,0.23,21,443,,,"(0.5, 1, 10, inf, False)",,,True,981dc88,mix
+60,3,4,batc_cp,42,21,386,1.92,10.01,11.93,21,443,,,Feasible,,,True,981dc88,mix
+60,3,4,cpsat120,42,19,282,120.02,0.0,120.02,21,16,,,FEASIBLE/FEASIBLE,,,True,981dc88,mix
+60,6,4,batc,42,21,513,0.37,0.0,0.37,21,513,,,"(1.0, 0.25, 10, inf, False)",,,True,981dc88,mix
+60,6,4,batc_cp,42,21,414,2.96,10.02,12.98,21,509,,,Feasible,,,True,981dc88,mix
+60,6,4,cpsat120,42,19,328,120.02,0.0,120.02,21,21,,,FEASIBLE/FEASIBLE,,,True,981dc88,mix
+120,3,4,batc,42,38,1581,0.57,0.0,0.57,38,1581,,,"(0.5, 1, 15, inf, False)",,,True,981dc88,mix
+120,3,4,batc_cp,42,38,1146,4.84,10.0,14.84,38,1572,,,Feasible,,,True,981dc88,mix
+120,3,4,cpsat120,42,36,1366,120.04,0.0,120.04,38,10,,,FEASIBLE/FEASIBLE,,,True,981dc88,mix
+120,6,4,batc,42,40,1973,0.97,0.0,0.97,40,1973,,,"(0.5, 0.5, 15, inf, False)",,,True,981dc88,mix
+120,6,4,batc_cp,42,39,1734,7.33,10.01,17.34,39,3116,,,Feasible,,,True,981dc88,mix
+120,6,4,cpsat120,42,37,1935,120.05,0.0,120.05,40,19,,,FEASIBLE/FEASIBLE,,,True,981dc88,mix
