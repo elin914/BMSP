@@ -72,7 +72,8 @@ def load(root, same_env=False):
     for pattern, methods, rename, exp, seeds in sources:
         for p in sorted(glob.glob(os.path.join(root, pattern))):
             d = pd.read_csv(p, encoding='utf-8-sig')
-            d = d[d['method'].isin(methods) & d['et'].notna()].copy()
+            # CP-SAT은 시간 안에 해를 못 찾으면 et가 비어 있다: 실패로 남겨 둔다(배치 수 미달로 세고, 검정에서는 최악)
+            d = d[d['method'].isin(methods) & (d['et'].notna() | (d['method'] == 'cpsat120'))].copy()
             if seeds is not None:
                 d = d[d['seed'].isin(seeds)]
             d['valid'] = d['valid'].astype(str).str.lower() == 'true'
@@ -83,7 +84,7 @@ def load(root, same_env=False):
     d = pd.concat(frames, ignore_index=True)
     if not same_env:
         d = _top5_time(d)
-    d['score'] = d['bins'] * BIG + d['et']
+    d['score'] = (d['bins'] * BIG + d['et']).fillna(float(BIG) ** 2)
     ok = d[d['valid']]
     best = ok.loc[ok.groupby(KEY)['score'].idxmin(), KEY + ['bins', 'et']].rename(
         columns={'bins': 'bks_bins', 'et': 'bks_et'})

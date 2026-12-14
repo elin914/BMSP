@@ -1,0 +1,2 @@
+{"commit": "b8bffdb", "started": "2026-12-14T03:13:09", "methods": ["prop_t120", "alns_t120"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [2], "seeds": 1, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
+{"commit": "b8bffdb", "started": "2026-12-14T03:18:54", "methods": ["prop_t120", "alns_t120"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [2], "seeds": 1, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
