@@ -22,3 +22,5 @@
 [04:40:35] done exp2b
 [04:40:36] start exact
 [04:44:53] done exact
+[04:44:55] start case
+[04:49:50] done case
