@@ -13,3 +13,6 @@
 [02:52:04] done timematch
 [02:52:06] start supp
 [03:12:46] done supp
+[03:12:48] start mixw
+[03:18:44] start mixw
+[03:32:45] done mixw
