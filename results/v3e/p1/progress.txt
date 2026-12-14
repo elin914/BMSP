@@ -18,3 +18,5 @@
 [03:32:45] done mixw
 [03:32:46] start exp2
 [03:54:05] done exp2
+[03:54:06] start exp2b
+[04:14:41] done exp2b
