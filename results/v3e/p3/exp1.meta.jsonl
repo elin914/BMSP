@@ -1,0 +1,1 @@
+{"commit": "cf05853", "started": "2026-12-13T23:18:30", "methods": ["prop", "sur_rcbs", "sur_relaxed", "sur_due_dev"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [3], "seeds": 5, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
