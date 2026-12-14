@@ -1,2 +1,5 @@
 [23:18:30] start exp1
 [00:26:21] done exp1
+[00:26:23] start exp3
+[01:19:12] start exp3
+[01:51:21] done exp3
