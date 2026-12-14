@@ -3,3 +3,5 @@
 [00:23:34] start exp3
 [01:18:42] start exp3
 [01:41:28] done exp3
+[01:41:30] start rules
+[01:43:32] done rules
