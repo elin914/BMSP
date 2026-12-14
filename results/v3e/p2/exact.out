@@ -1,0 +1,6 @@
+[exact] n=10 f=2 p=2 | exact 5/7 5/7 | prop 5/7 top5 7
+[exact] n=10 f=3 p=2 | exact 7/4 7/4 | prop 7/4 top5 4
+[exact] n=15 f=2 p=2 | exact 7/20 7/20 | prop 7/21 top5 20
+[exact] n=15 f=3 p=2 | exact 8/35 8/35 | prop 8/35 top5 35
+[exact] n=20 f=2 p=2 | exact 8/33 8/33 | prop 8/38 top5 38
+[exact] n=20 f=3 p=2 | exact 9/47 9/47 | prop 9/47 top5 47
