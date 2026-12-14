@@ -1,0 +1,18 @@
+[batc] n=30 f=3 p=2 seed=42 | bins 14 et 171 0.17s valid=True
+[batc_cp] n=30 f=3 p=2 seed=42 | bins 14 et 118 1.72s valid=True
+[cpsat120] n=30 f=3 p=2 seed=42 | bins 14 et 80 120.01s valid=True
+[batc] n=30 f=6 p=2 seed=42 | bins 15 et 167 0.17s valid=True
+[batc_cp] n=30 f=6 p=2 seed=42 | bins 15 et 96 6.08s valid=True
+[cpsat120] n=30 f=6 p=2 seed=42 | bins 15 et 89 120.02s valid=True
+[batc] n=60 f=3 p=2 seed=42 | bins 23 et 761 0.33s valid=True
+[batc_cp] n=60 f=3 p=2 seed=42 | bins 23 et 457 12.6s valid=True
+[cpsat120] n=60 f=3 p=2 seed=42 | bins 21 et 411 120.02s valid=True
+[batc] n=60 f=6 p=2 seed=42 | bins 25 et 561 0.43s valid=True
+[batc_cp] n=60 f=6 p=2 seed=42 | bins 25 et 454 13.59s valid=True
+[cpsat120] n=60 f=6 p=2 seed=42 | bins 23 et 351 120.02s valid=True
+[batc] n=120 f=3 p=2 seed=42 | bins 45 et 2978 0.73s valid=True
+[batc_cp] n=120 f=3 p=2 seed=42 | bins 45 et 1542 15.45s valid=True
+[cpsat120] n=120 f=3 p=2 seed=42 | bins 41 et  120.11s valid=False
+[batc] n=120 f=6 p=2 seed=42 | bins 48 et 2218 1.08s valid=True
+[batc_cp] n=120 f=6 p=2 seed=42 | bins 48 et 1512 18.44s valid=True
+[cpsat120] n=120 f=6 p=2 seed=42 | bins 45 et 1353 120.05s valid=True

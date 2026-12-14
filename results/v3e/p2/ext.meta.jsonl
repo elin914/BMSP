@@ -1,0 +1,1 @@
+{"commit": "99aaf36", "started": "2026-12-14T02:59:53", "methods": ["batc", "batc_cp", "cpsat120"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [2], "seeds": 10, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
