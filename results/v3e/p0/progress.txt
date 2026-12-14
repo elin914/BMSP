@@ -14,3 +14,5 @@
 [03:15:49] start supp
 [03:19:25] start supp
 [03:41:18] done supp
+[03:41:20] start mixw
+[04:01:18] done mixw
