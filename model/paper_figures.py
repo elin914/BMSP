@@ -121,7 +121,8 @@ def fig_cp_split(path, out, path_b=None):
                       edgecolor='white', lw=1)
         for bar, v in zip(bars, vals):
             if np.isfinite(v):
-                ax.text(bar.get_x() + bar.get_width() / 2, max(v, 0) + 0.04, f'{v:.1f}', ha='center', va='bottom',
+                label = f'{0.0 if abs(v) < 0.05 else v:.1f}'   # -0.0 대신 0.0
+                ax.text(bar.get_x() + bar.get_width() / 2, max(v, 0) + 0.04, label, ha='center', va='bottom',
                         fontsize=6.5 if path_b else 7, color=TEXT)
     ax.set_xticks(x, [f'{n}×{f}' for n, f in g.index])
     ax.set_xlabel('Instance size (jobs × families)')
