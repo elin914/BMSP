@@ -20,3 +20,5 @@
 [04:05:24] done exp2
 [04:05:25] start exp2b
 [04:23:32] done exp2b
+[04:23:34] start exact
+[04:26:50] done exact
