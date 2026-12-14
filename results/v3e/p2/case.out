@@ -1,0 +1,6 @@
+[case] 2013-06-01 seed=42 | jobs 139 bins 15 k1 1137 top5 1137 valid=True
+[case] 2013-06-01 seed=43 | jobs 139 bins 15 k1 574 top5 574 valid=True
+[case] 2013-06-01 seed=44 | jobs 139 bins 15 k1 1149 top5 1149 valid=True
+[case] 2013-07-01 seed=42 | jobs 159 bins 17 k1 2487 top5 2487 valid=True
+[case] 2013-07-01 seed=43 | jobs 159 bins 17 k1 2487 top5 2487 valid=True
+[case] 2013-07-01 seed=44 | jobs 159 bins 17 k1 2487 top5 2487 valid=True
