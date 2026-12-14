@@ -1,0 +1,1 @@
+{"commit": "acfc2d9", "started": "2026-12-14T04:16:03", "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [2], "seeds": 3, "k": 10, "short": 2, "long": 10, "shuffle": true, "fitness": "mix"}
