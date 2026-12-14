@@ -1,0 +1,6 @@
+[exact] n=10 f=2 p=3 | exact 6/14 6/14 | prop 6/14 top5 14
+[exact] n=10 f=3 p=3 | exact 6/12 6/12 | prop 6/12 top5 12
+[exact] n=15 f=2 p=3 | exact 8/53 8/48 | prop 8/52 top5 48
+[exact] n=15 f=3 p=3 | exact 9/29 9/29 | prop 9/29 top5 29
+[exact] n=20 f=2 p=3 | exact 10/92 10/92 | prop 10/98 top5 98
+[exact] n=20 f=3 p=3 | exact 11/54 11/54 | prop 11/55 top5 54

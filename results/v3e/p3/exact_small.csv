@@ -1,0 +1,7 @@
+﻿n,f,problem,exact1_bins,exact1_et,exact1_bound,exact1_status1,exact1_status2,exact1_time,exact1_valid,exact2_bins,exact2_et,exact2_bound,exact2_status1,exact2_status2,exact2_time,exact2_valid,prop_bins,prop_k1,prop_top5,prop_n_cands,prop_P1_time,prop_cp_wall,prop_valid,commit,fitness
+10,2,3,6,14,14,OPTIMAL,OPTIMAL,0.12,True,6,14,14,OPTIMAL,OPTIMAL,0.11,True,6,14,14,2,0.84,0.4,True,09a906e,mix
+10,3,3,6,12,12,OPTIMAL,OPTIMAL,0.09,True,6,12,12,OPTIMAL,OPTIMAL,0.08,True,6,12,12,2,0.77,0.35,True,09a906e,mix
+15,2,3,8,53,35,OPTIMAL,FEASIBLE,60.05,True,8,48,36,OPTIMAL,FEASIBLE,60.01,True,8,52,48,3,1.3,0.78,True,09a906e,mix
+15,3,3,9,29,29,OPTIMAL,OPTIMAL,32.52,True,9,29,28,OPTIMAL,FEASIBLE,60.02,True,9,29,29,1,1.27,0.62,True,09a906e,mix
+20,2,3,10,92,46,OPTIMAL,FEASIBLE,60.01,True,10,92,44,OPTIMAL,FEASIBLE,60.01,True,10,98,98,5,2.2,1.04,True,09a906e,mix
+20,3,3,11,54,33,OPTIMAL,FEASIBLE,60.01,True,11,54,30,OPTIMAL,FEASIBLE,60.01,True,11,55,54,5,1.6,0.97,True,09a906e,mix

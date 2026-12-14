@@ -1,0 +1,2 @@
+{"commit": "ae9a1a2", "started": "2026-12-14T03:15:17", "methods": ["prop_gbff", "rkga_b30k", "brkga_b30k", "obrkga_b30k"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [3], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
+{"commit": "ae9a1a2", "started": "2026-12-14T03:19:20", "methods": ["prop_gbff", "rkga_b30k", "brkga_b30k", "obrkga_b30k"], "sizes": [[30, 3], [30, 6], [60, 3], [60, 6], [120, 3], [120, 6]], "problems": [3], "seeds": 3, "shuffle": true, "cp_limit": 10, "fitness": "mix"}
