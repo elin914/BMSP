@@ -7,3 +7,5 @@
 [01:43:32] done rules
 [01:43:35] start alns
 [02:35:32] done alns
+[02:35:34] start ext
+[02:48:14] done ext
