@@ -57,10 +57,10 @@ LABELS = {
     'sima_cp': 'SA + CP', 'tabu_cp': 'Tabu search + CP', 'sima_eq': 'SA + CP, equal budget',
     'tabu_eq': 'Tabu search + CP, equal budget', 'la_cp': 'Largest area + CP', 'edd_cp': 'EDD + CP',
     'sst_cp': 'Smallest slack + CP',
-    'batc': 'BATC dispatching', 'batc_cp': 'BATC + CP', 'alns_cp': 'ALNS + CP, same budget',
-    'alns_t120': 'ALNS + CP, 120 s', 'cpsat120': 'CP-SAT model, 120 s', 'prop_t120': 'Framework, 120 s',
-    'hbff': 'HBFF packing', 'prop_gbff': 'Space-first packing', 'brkga_b30k': 'BRKGA', 'obrkga_b30k': 'OBRKGA',
-    'rkga_b30k': 'RKGA',
+    'batc': 'BATC dispatching', 'batc_cp': 'BATC + CP', 'alns_cp': 'ALNS + CP, equal budget',
+    'alns_t120': 'ALNS + CP, 120 s', 'cpsat120': 'CP-SAT model, 120 s', 'prop_t120': 'Framework, 120 s ($k \\le 50$)',
+    'hbff': 'HBFF packing', 'prop_gbff': 'Space-first packing', 'brkga_b30k': 'BRKGA, random start',
+    'obrkga_b30k': 'OBRKGA (framework start)', 'rkga_b30k': 'RKGA',
 }
 
 
@@ -202,6 +202,9 @@ def pairwise(d, ref, methods):
     for rank, i in enumerate(order):
         running = max(running, min(1.0, (len(rows) - rank) * rows[i][4]))
         rows[i].append(running)
+    for r in rows:   # 부호 검정 (동률 제외, 보정 없음): 크기와 무관하게 나은/나쁜 인스턴스 수만 본다
+        w, l = r[1], r[3]
+        r.append(stats.binomtest(w, w + l, 0.5).pvalue if w + l else 1.0)
     return rows
 
 
@@ -222,6 +225,7 @@ def appendix(d, root, same_env=False):
     e1 = d[d.exp == 'exp1']
     e3 = d[d.exp == 'exp3']
     lit = d[d.method.isin(['prop_top5', 'prop_t120', 'alns_cp', 'alns_t120', 'cpsat120', 'batc_cp'])]
+    top1_alns = d[d.method.isin(['prop', 'alns_cp']) & d.exp.isin(['exp3', 'ext'])]
     sp = d[((d.exp == 'exp3') & (d.method == 'prop')) | (d.method == 'prop_gbff')].copy()
     sp['method'] = sp['method'].replace({'prop': 'hbff'})
     ga = d[d.method.isin(['rkga_b30k', 'brkga_b30k', 'obrkga_b30k'])]
@@ -231,15 +235,17 @@ def appendix(d, root, same_env=False):
                                                     'gaga', 'la_cp', 'edd_cp', 'sst_cp']),
         ('Experiment 3 (Table 5)', e3, 'prop', ['prop', 'gaga', 'sima_eq', 'tabu_eq']),
         ('Literature (Table 7)', lit, 'prop_top5', ['prop_top5', 'alns_cp', 'cpsat120', 'batc_cp']),
+        ('Literature (Table 7)', top1_alns, 'prop', ['prop', 'alns_cp']),
         ('Literature, 120 s (Table 7)', lit, 'prop_t120', ['prop_t120', 'alns_t120', 'cpsat120']),
-        ('Section 5.8', sp, 'hbff', ['hbff', 'prop_gbff']),
-        ('Section 5.8', ga, 'brkga_b30k', ['brkga_b30k', 'obrkga_b30k', 'rkga_b30k']),
+        ('Components (Section 5.8)', sp, 'hbff', ['hbff', 'prop_gbff']),
+        ('Components (Section 5.8)', ga, 'brkga_b30k', ['brkga_b30k', 'obrkga_b30k', 'rkga_b30k']),
     ]
     out = ['## Table A1. Pairwise comparisons on the 30 instance means', '',
-           '| Experiment | Method | Compared with | Better | Equal | Worse | Holm-adjusted $p$ |', '|---|---|---|---|---|---|---|']
+           '| Experiment | Method | Compared with | Better | Equal | Worse | Wilcoxon $p$ (Holm) | Sign test $p$ |',
+           '|---|---|---|---|---|---|---|---|']
     for i, (name, dd, ref, methods) in enumerate(blocks):
-        for c, better, same, worse, p, ph in pairwise(dd, ref, methods):
-            out.append(f'| {name} | {lab(ref)} | {lab(c)} | {better} | {same} | {worse} | {_p(ph)} |')
+        for c, better, same, worse, p, ph, ps in pairwise(dd, ref, methods):
+            out.append(f'| {name} | {lab(ref)} | {lab(c)} | {better} | {same} | {worse} | {_p(ph)} | {_p(ps)} |')
         # 실험 2b(실험 1 다음): 같은 seed의 실행 쌍 (top-5 10초씩 vs top-1 10초), 인스턴스 평균
         import glob
         paths = sorted(glob.glob(os.path.join(root, 'results/v3e/p*/exp2b_cp.csv' if same_env
@@ -250,19 +256,22 @@ def appendix(d, root, same_env=False):
             per = b.groupby(KEY)[['k1', 'top5']].mean()
             diff = per.k1 - per.top5
             p = stats.wilcoxon(per.top5, per.k1).pvalue
-            out.append(f'| Experiment 2b (Section 5.4) | Best five groupings, 10 s each | Best grouping, 10 s | '
-                       f'{int((diff > 0).sum())} | {int((diff == 0).sum())} | {int((diff < 0).sum())} | {_p(p)} |')
+            w, l = int((diff > 0).sum()), int((diff < 0).sum())
+            out.append(f'| Experiment 2b (Section 5.4) | Five best groupings, 10 s each | Best grouping, 10 s | '
+                       f'{w} | {int((diff == 0).sum())} | {l} | {_p(p)} | {_p(stats.binomtest(w, w + l, 0.5).pvalue)} |')
     out += ['', 'Better / equal / worse: number of instances on which the method in the second column has a '
             'lexicographically better / equal / worse mean solution than the method in the third column. '
-            'Two-sided Wilcoxon signed-rank tests; Holm adjustment within each block of rows with the same method.', '',
+            'Two-sided Wilcoxon signed-rank tests on the instance means of the lexicographic score, with the Holm adjustment '
+            'within each block of rows that share the experiment and the method in the second column. '
+            'The two-sided sign test uses only the numbers of better and worse instances and is not adjusted.', '',
             '## Table A2. Friedman tests on the 30 instance means', '',
             '| Experiment | Methods | $\\chi^2$ | $p$ | Mean ranks |', '|---|---|---|---|---|']
-    fr = [('Experiment 1', e1, ['mix', 'rcbs', 'relaxed', 'due_dev']),
-          ('Experiment 3', e3, ['prop_top5', 'prop', 'gaga', 'sima_cp', 'tabu_cp', 'sima_eq', 'tabu_eq', 'la_cp',
+    fr = [('Experiment 1 (Table 4)', e1, ['mix', 'rcbs', 'relaxed', 'due_dev']),
+          ('Experiment 3 (Table 5)', e3, ['prop_top5', 'prop', 'gaga', 'sima_cp', 'tabu_cp', 'sima_eq', 'tabu_eq', 'la_cp',
                                 'edd_cp', 'sst_cp']),
-          ('Literature', lit, ['prop_top5', 'alns_cp', 'cpsat120', 'batc_cp']),
-          ('Literature, 120 s', lit, ['prop_t120', 'alns_t120', 'cpsat120']),
-          ('Genetic algorithms (Section 5.8)', ga, ['brkga_b30k', 'obrkga_b30k', 'rkga_b30k'])]
+          ('Literature (Table 7)', lit, ['prop_top5', 'alns_cp', 'cpsat120', 'batc_cp']),
+          ('Literature, 120 s (Table 7)', lit, ['prop_t120', 'alns_t120', 'cpsat120']),
+          ('Components (Section 5.8)', ga, ['brkga_b30k', 'obrkga_b30k', 'rkga_b30k'])]
     for name, dd, methods in fr:
         stat, p, k, ranks = friedman(dd, methods)
         out.append(f'| {name} | {len(methods)} | {stat:.1f} | {_p(p)} | '
